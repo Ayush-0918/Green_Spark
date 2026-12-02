@@ -11,8 +11,8 @@ export const EVENT_CONFIG = {
   dates: {
     eventDateDisplay: "3 December 2026",
     eventDateISO: "2026-12-03",
-    deadlineDisplay: "3 December 2026, 6:00 PM IST",
-    deadlineISO: "2026-12-03T18:00:00+05:30",
+    deadlineDisplay: "3 December 2026, 12:00 AM (Midnight) IST",
+    deadlineISO: "2026-12-04T00:00:00+05:30",
     timezone: "Asia/Kolkata",
   },
   participation: {

@@ -187,7 +187,7 @@ export default function HomePage() {
                     {EVENT_CONFIG.dates.eventDateDisplay}
                   </div>
                   <div className="mt-1 font-mono text-[11px] text-charcoal">
-                    6:00 PM IST deadline
+                    12:00 AM (Midnight) IST deadline
                   </div>
                 </div>
                 <div className="p-5 transition-transform duration-200 hover:-translate-y-0.5 hover:bg-paper">

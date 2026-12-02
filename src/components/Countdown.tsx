@@ -36,7 +36,7 @@ export function computeTimeLeft(
   const isToday =
     !Number.isNaN(target) &&
     diff > 0 &&
-    getKolkataDateKey(nowMs) === getKolkataDateKey(target);
+    getKolkataDateKey(nowMs) === getKolkataDateKey(target - 1);
 
   if (Number.isNaN(target) || diff <= 0) {
     return {
@@ -258,7 +258,7 @@ export function Countdown({
         ) : isToday ? (
           <span className="inline-flex min-h-[24px] items-center justify-end gap-1.5 border border-ink bg-lime px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink">
             <span className="h-2 w-2 rounded-full bg-ink animate-pulse" aria-hidden="true" />
-            Closes today · 6 PM IST
+            Closes tonight · 12 AM IST
           </span>
         ) : (
           <span className="inline-flex min-h-[24px] items-center justify-end gap-1.5 border border-transparent py-0.5 font-mono text-[11px] uppercase tracking-wider text-forest font-semibold">
@@ -299,7 +299,7 @@ export function Countdown({
         }`}
       >
         {isToday
-          ? "Closes today at 6:00 PM IST"
+          ? "Closes tonight at 12:00 AM IST"
           : `Closes ${EVENT_CONFIG.dates.deadlineDisplay}`}
       </p>
     </div>

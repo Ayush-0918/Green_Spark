@@ -198,20 +198,20 @@ test.describe("Green Spark 2026 — Hero, Countdown & Showcase Polish", () => {
         expectClosed: false,
       },
       {
-        name: "closes today (> 1h left on deadline date)",
-        iso: "2026-12-03T10:00:00+05:30",
-        expectedBadge: /Closes today · 6 PM IST/i,
+        name: "closes tonight (> 1h left on deadline date, still open past 6 PM)",
+        iso: "2026-12-03T18:30:00+05:30",
+        expectedBadge: /Closes tonight · 12 AM IST/i,
         expectClosed: false,
       },
       {
         name: "under 1h left",
-        iso: "2026-12-03T17:30:00+05:30",
+        iso: "2026-12-03T23:30:00+05:30",
         expectedBadge: /Under 1h Left · IST/i,
         expectClosed: false,
       },
       {
-        name: "after deadline",
-        iso: "2026-12-03T18:05:00+05:30",
+        name: "after midnight deadline",
+        iso: "2026-12-04T00:05:00+05:30",
         expectedBadge: /Submissions Closed/i,
         expectClosed: true,
       },
@@ -284,7 +284,7 @@ test.describe("Green Spark 2026 — Hero, Countdown & Showcase Polish", () => {
       });
       const page = await context.newPage();
       const { pageErrors, consoleErrors } = collectRuntimeErrors(page);
-      const serverIso = "2026-12-03T17:45:00+05:30";
+      const serverIso = "2026-12-03T23:45:00+05:30";
 
       await page.clock.install({ time: new Date("2020-01-01T00:00:00Z") });
       await page.route("**/api/time*", async (route) => {

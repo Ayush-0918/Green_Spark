@@ -166,7 +166,7 @@ CREATE TABLE IF NOT EXISTS public.event_settings (
   id BOOLEAN PRIMARY KEY DEFAULT true CHECK (id = true),
   event_name TEXT NOT NULL DEFAULT 'GREEN SPARK 2026',
   submission_open BOOLEAN NOT NULL DEFAULT true,
-  submission_deadline TIMESTAMPTZ NOT NULL DEFAULT '2026-12-03T18:00:00+05:30',
+  submission_deadline TIMESTAMPTZ NOT NULL DEFAULT '2026-12-04T00:00:00+05:30',
   results_published BOOLEAN NOT NULL DEFAULT false,
   public_showcase_enabled BOOLEAN NOT NULL DEFAULT true,
   evaluations_locked BOOLEAN NOT NULL DEFAULT false,
