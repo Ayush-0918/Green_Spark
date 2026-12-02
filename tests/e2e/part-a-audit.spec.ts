@@ -104,14 +104,17 @@ test("Interactive flows: FAQ accordion, Submit stepper, Showcase filter", async 
   await page.fill("#description", "One two three four five");
   await expect(page.getByText("5 / 100 words")).toBeVisible();
 
-  // Showcase category chip filter + Grid/Index toggle + honest empty state in production
+  // Showcase category chip filter + empty archive -> no matches -> clear filters state
   await page.goto("/showcase", { waitUntil: "networkidle" });
+  await expect(page.getByText(/No projects published yet/i)).toBeVisible();
+  await expect(page.getByLabel("Showcase layout mode")).toHaveCount(0);
   await page.getByRole("tab", { name: /Water Pollution/i }).click();
   await expect(
-    page.getByText(/No matching specimens found/i)
+    page.getByText(/No specimens match your search\./i)
   ).toBeVisible();
-  await page.getByRole("button", { name: /Index/i }).click();
-  await expect(page.getByRole("button", { name: /Reset Filters/i })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Clear filters/i })).toBeVisible();
+  await page.getByRole("button", { name: /Clear filters/i }).click();
+  await expect(page.getByText(/The archive is/i)).toBeVisible();
 });
 
 test("Reduced motion renders Biosphere Specimen caption immediately and cleanly", async ({

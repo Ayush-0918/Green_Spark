@@ -7,6 +7,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
   FileText,
   LayoutGrid,
   List,
@@ -20,10 +22,72 @@ import { liveShowcaseService } from "@/services/live";
 import type { ShowcaseProject } from "@/services/types";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { EASE_EDITORIAL } from "@/components/Motion";
-import {
-  LeafVenationIllustration,
-  RootSystemIllustration,
-} from "@/components/BotanicalArt";
+import { RootSystemIllustration } from "@/components/BotanicalArt";
+
+/**
+ * Designed seedling specimen plate rendered only in the true empty-archive state.
+ */
+function EmptyArchiveSpecimen({ reduced }: { reduced: boolean }) {
+  return (
+    <figure
+      className="relative mx-auto w-full max-w-[230px] border border-ink/30 bg-paper p-4"
+      aria-hidden="true"
+    >
+      <span className="pointer-events-none absolute top-1.5 left-1.5 h-3 w-3 border-t border-l border-ink" />
+      <span className="pointer-events-none absolute top-1.5 right-1.5 h-3 w-3 border-t border-r border-ink" />
+      <span className="pointer-events-none absolute bottom-1.5 left-1.5 h-3 w-3 border-b border-l border-ink" />
+      <span className="pointer-events-none absolute bottom-1.5 right-1.5 h-3 w-3 border-b border-r border-ink" />
+
+      <motion.svg
+        viewBox="0 0 180 130"
+        fill="none"
+        className="w-full h-auto block"
+        animate={reduced ? undefined : { y: [0, -3, 0] }}
+        transition={reduced ? undefined : { duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
+      >
+        <ellipse cx="90" cy="108" rx="54" ry="8" fill="#DDEBDD" fillOpacity="0.65" />
+        <path
+          d="M36 106 Q90 95 144 106"
+          stroke="#123D2B"
+          strokeOpacity="0.45"
+          strokeWidth="1.3"
+        />
+        {/* Gentle roots */}
+        <path d="M90 102 C85 110, 78 116, 72 120" stroke="#123D2B" strokeOpacity="0.5" strokeWidth="1" />
+        <path d="M90 102 C95 110, 102 115, 108 119" stroke="#123D2B" strokeOpacity="0.5" strokeWidth="1" />
+        <path d="M90 102 L90 121" stroke="#0A1F15" strokeOpacity="0.65" strokeWidth="1.2" />
+
+        {/* Swaying seedling stem + twin botanical leaves */}
+        <motion.g
+          animate={reduced ? undefined : { rotate: [0, 2.2, -1.2, 0] }}
+          transition={reduced ? undefined : { duration: 6.2, repeat: Infinity, ease: "easeInOut" }}
+          style={{ originX: "90px", originY: "102px" }}
+        >
+          <path d="M90 102 C89 82, 89 62, 91 44" stroke="#0A1F15" strokeWidth="2" strokeLinecap="round" />
+          <path
+            d="M90 74 C76 58, 56 56, 46 66 C56 80, 74 82, 90 74 Z"
+            fill="#DDEBDD"
+            stroke="#0A1F15"
+            strokeWidth="1.4"
+          />
+          <path d="M90 74 Q70 67 52 67" stroke="#0A1F15" strokeWidth="1" />
+          <path
+            d="M91 62 C104 42, 126 38, 136 48 C126 64, 106 68, 91 62 Z"
+            fill="#C5E86C"
+            stroke="#0A1F15"
+            strokeWidth="1.4"
+          />
+          <path d="M91 62 Q112 52 130 49" stroke="#0A1F15" strokeWidth="1" />
+          <circle cx="91" cy="40" r="4.5" fill="#C5E86C" stroke="#0A1F15" strokeWidth="1.3" />
+        </motion.g>
+      </motion.svg>
+
+      <figcaption className="mt-2 pt-1.5 border-t border-ink/20 font-mono text-[10px] uppercase tracking-widest text-charcoal text-center">
+        FIG. — AWAITING SPECIMENS
+      </figcaption>
+    </figure>
+  );
+}
 
 /**
  * Computes deterministic 12-column spans so every row sums to 12
@@ -82,12 +146,15 @@ export function ShowcaseClient() {
   const [items, setItems] = useState<ShowcaseProject[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [retryTick, setRetryTick] = useState(0);
+  const [submissionsClosed, setSubmissionsClosed] = useState(false);
   const [stuck, setStuck] = useState(false);
   const [visibleCount, setVisibleCount] = useState(6);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
+  const chipScrollerRef = useRef<HTMLDivElement>(null);
   const mobileSheetCloseRef = useRef<HTMLButtonElement>(null);
 
   // Sync URL query params for back/forward & sharing
@@ -150,6 +217,39 @@ export function ShowcaseClient() {
     };
   }, [mobileFiltersOpen]);
 
+  // Auto-scroll active category chip into view & check server deadline status
+  useEffect(() => {
+    const container = chipScrollerRef.current;
+    const activeTab = container?.querySelector<HTMLElement>('[aria-selected="true"]');
+    activeTab?.scrollIntoView({
+      block: "nearest",
+      inline: "center",
+      behavior: reduced ? "auto" : "smooth",
+    });
+  }, [category, reduced]);
+
+  useEffect(() => {
+    let active = true;
+    const deadlineMs = new Date(EVENT_CONFIG.dates.deadlineISO).getTime();
+    fetch("/api/time", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { nowMs?: number } | null) => {
+        if (!active) return;
+        const now = typeof d?.nowMs === "number" ? d.nowMs : Date.now();
+        if (!Number.isNaN(deadlineMs) && now >= deadlineMs) {
+          setSubmissionsClosed(true);
+        }
+      })
+      .catch(() => {
+        if (active && !Number.isNaN(deadlineMs) && Date.now() >= deadlineMs) {
+          setSubmissionsClosed(true);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   // Fetch all & filtered items
   useEffect(() => {
     let active = true;
@@ -176,7 +276,7 @@ export function ShowcaseClient() {
     return () => {
       active = false;
     };
-  }, [search, category, sort]);
+  }, [search, category, sort, retryTick]);
 
   const categoryCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -186,7 +286,17 @@ export function ShowcaseClient() {
     return counts;
   }, [allItems]);
 
+  const suggestedCategories = useMemo(
+    () =>
+      Array.from(categoryCounts.entries())
+        .filter(([cat, count]) => count > 0 && cat !== category)
+        .slice(0, 3),
+    [categoryCounts, category]
+  );
+
   const totalAvailable = allItems.length;
+  const hasActiveFilters =
+    search.trim().length > 0 || category !== "All" || sort !== "latest";
   const visibleItems = useMemo(
     () => items.slice(0, visibleCount),
     [items, visibleCount]
@@ -203,6 +313,13 @@ export function ShowcaseClient() {
     setVisibleCount(6);
   }
 
+  function scrollChipsBy(delta: number) {
+    chipScrollerRef.current?.scrollBy({
+      left: delta,
+      behavior: reduced ? "auto" : "smooth",
+    });
+  }
+
   return (
     <div className="space-y-8">
       {/* Sticky sentinel */}
@@ -210,58 +327,89 @@ export function ShowcaseClient() {
 
       {/* Designed Control Strip (sticky on scroll) */}
       <div
-        className={`sticky top-[64px] sm:top-[78px] z-30 border border-ink bg-paper/98 transition-shadow ${
+        className={`sticky top-[68px] sm:top-[78px] z-30 border border-ink bg-paper/98 transition-shadow ${
           stuck ? "shadow-hard-sm" : ""
         }`}
       >
-        {/* Row 1: Scrollable category chips with counts + snap-scroll */}
-        <div className="border-b border-ink/20 px-3 sm:px-4 py-2 overflow-x-auto snap-x snap-mandatory">
-          <div
-            role="tablist"
-            aria-label="Filter by environmental category"
-            className="flex items-center gap-1.5 w-max"
+        {/* Row 1: Scrollable category chips with fade cue + desktop scroll arrows */}
+        <div className="relative border-b border-ink/20 flex items-center">
+          <button
+            type="button"
+            onClick={() => scrollChipsBy(-220)}
+            aria-label="Scroll categories left"
+            className="hidden md:inline-flex shrink-0 min-h-[44px] min-w-[36px] items-center justify-center border-r border-ink/15 bg-paper text-charcoal hover:bg-mint hover:text-ink"
           >
-            {(["All", ...EVENT_CONFIG.categories] as const).map((cat) => {
-              const active = category === cat;
-              const count =
-                cat === "All"
-                  ? totalAvailable
-                  : categoryCounts.get(cat) ?? 0;
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+          </button>
 
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => {
-                    setCategory(cat);
-                    setVisibleCount(6);
-                  }}
-                  className={`relative snap-start min-h-[44px] px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider transition-colors whitespace-nowrap flex items-center gap-2 border ${
-                    active
-                      ? "border-ink text-ink font-semibold"
-                      : "border-transparent text-charcoal hover:border-ink/30 hover:text-ink"
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId={reduced ? undefined : "active-category-chip"}
-                      transition={{ duration: 0.28, ease: EASE_EDITORIAL }}
-                      className="absolute inset-0 bg-lime -z-10"
-                    />
-                  )}
-                  <span>{cat}</span>
-                  <span className="text-[10px] opacity-75 tabular-nums">
-                    ({count})
-                  </span>
-                </button>
-              );
-            })}
+          <div
+            ref={chipScrollerRef}
+            className="flex-1 min-w-0 px-3 sm:px-4 py-2 overflow-x-auto snap-x snap-mandatory scroll-smooth"
+          >
+            <div
+              role="tablist"
+              aria-label="Filter by environmental category"
+              className="flex items-center gap-1.5 w-max pr-8"
+            >
+              {(["All", ...EVENT_CONFIG.categories] as const).map((cat) => {
+                const active = category === cat;
+                const count =
+                  cat === "All"
+                    ? totalAvailable
+                    : categoryCounts.get(cat) ?? 0;
+                const showCount = totalAvailable > 0 && (cat === "All" || count > 0);
+
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => {
+                      setCategory(cat);
+                      setVisibleCount(6);
+                    }}
+                    className={`relative snap-start min-h-[44px] px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider transition-colors whitespace-nowrap flex items-center gap-2 border ${
+                      active
+                        ? "border-ink text-ink font-semibold"
+                        : "border-transparent text-charcoal hover:border-ink/30 hover:text-ink"
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId={reduced ? undefined : "active-category-chip"}
+                        transition={{ duration: 0.28, ease: EASE_EDITORIAL }}
+                        className="absolute inset-0 bg-lime -z-10"
+                      />
+                    )}
+                    <span>{cat}</span>
+                    {showCount && (
+                      <span className="text-[10px] opacity-75 tabular-nums">
+                        ({count})
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
+
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute right-0 md:right-[36px] top-0 bottom-0 w-10 bg-gradient-to-l from-paper via-paper/75 to-transparent"
+          />
+
+          <button
+            type="button"
+            onClick={() => scrollChipsBy(220)}
+            aria-label="Scroll categories right"
+            className="hidden md:inline-flex shrink-0 min-h-[44px] min-w-[36px] items-center justify-center border-l border-ink/15 bg-paper text-charcoal hover:bg-mint hover:text-ink"
+          >
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          </button>
         </div>
 
-        {/* Row 2: Search + Mobile Filters Sheet button + Desktop Sort/View */}
+        {/* Row 2: Search + Mobile Filters Sheet button + Desktop Sort/View (hidden when empty archive) */}
         <div className="px-3 sm:px-4 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 bg-mint/70">
           <div className="flex items-stretch gap-2 flex-1 max-w-xl">
             <div className="relative flex-1 min-w-0">
@@ -326,58 +474,69 @@ export function ShowcaseClient() {
               className="font-mono text-xs uppercase tracking-wider text-charcoal tabular-nums"
               aria-live="polite"
             >
-              Showing <strong className="text-ink">{visibleItems.length}</strong>
-              {items.length > visibleItems.length ? ` of ${items.length}` : ""} ({totalAvailable} total)
+              {totalAvailable === 0 ? (
+                "No projects published yet"
+              ) : (
+                <>
+                  Showing <strong className="text-ink">{visibleItems.length}</strong>{" "}
+                  of <strong className="text-ink">{items.length}</strong>
+                  {items.length !== totalAvailable ? ` (${totalAvailable} total)` : ""}
+                </>
+              )}
             </span>
 
-            <label htmlFor="showcase-sort" className="sr-only">
-              Sort order
-            </label>
-            <select
-              id="showcase-sort"
-              value={sort}
-              onChange={(e) => {
-                setSort(e.target.value as "latest" | "featured");
-                setVisibleCount(6);
-              }}
-              className="hidden md:block min-h-[48px] border border-ink bg-paper px-3 py-2 font-mono text-xs uppercase tracking-wider text-ink"
-            >
-              <option value="latest">Latest</option>
-              <option value="featured">Featured</option>
-            </select>
+            {totalAvailable > 0 && (
+              <>
+                <label htmlFor="showcase-sort" className="sr-only">
+                  Sort order
+                </label>
+                <select
+                  id="showcase-sort"
+                  value={sort}
+                  onChange={(e) => {
+                    setSort(e.target.value as "latest" | "featured");
+                    setVisibleCount(6);
+                  }}
+                  className="hidden md:block min-h-[48px] border border-ink bg-paper px-3 py-2 font-mono text-xs uppercase tracking-wider text-ink"
+                >
+                  <option value="latest">Latest</option>
+                  <option value="featured">Featured</option>
+                </select>
 
-            <div
-              className="hidden md:inline-flex border border-ink bg-paper"
-              role="group"
-              aria-label="Showcase layout mode"
-            >
-              <button
-                type="button"
-                onClick={() => setView("grid")}
-                aria-pressed={view === "grid"}
-                className={`min-h-[48px] px-3 inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider border-r border-ink transition-colors ${
-                  view === "grid"
-                    ? "bg-ink text-paper"
-                    : "bg-paper text-ink hover:bg-mint"
-                }`}
-              >
-                <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Grid</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setView("index")}
-                aria-pressed={view === "index"}
-                className={`min-h-[48px] px-3 inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider transition-colors ${
-                  view === "index"
-                    ? "bg-ink text-paper"
-                    : "bg-paper text-ink hover:bg-mint"
-                }`}
-              >
-                <List className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Index</span>
-              </button>
-            </div>
+                <div
+                  className="hidden md:inline-flex border border-ink bg-paper"
+                  role="group"
+                  aria-label="Showcase layout mode"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setView("grid")}
+                    aria-pressed={view === "grid"}
+                    className={`min-h-[48px] px-3 inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider border-r border-ink transition-colors ${
+                      view === "grid"
+                        ? "bg-ink text-paper"
+                        : "bg-paper text-ink hover:bg-mint"
+                    }`}
+                  >
+                    <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Grid</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setView("index")}
+                    aria-pressed={view === "index"}
+                    className={`min-h-[48px] px-3 inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider transition-colors ${
+                      view === "index"
+                        ? "bg-ink text-paper"
+                        : "bg-paper text-ink hover:bg-mint"
+                    }`}
+                  >
+                    <List className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Index</span>
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -412,56 +571,60 @@ export function ShowcaseClient() {
               </button>
             </div>
 
-            <div className="space-y-2">
-              <label
-                htmlFor="mobile-sort-select"
-                className="block font-mono text-xs uppercase tracking-wider text-ink"
-              >
-                Sort Order
-              </label>
-              <select
-                id="mobile-sort-select"
-                value={sort}
-                onChange={(e) => {
-                  setSort(e.target.value as "latest" | "featured");
-                  setVisibleCount(6);
-                }}
-                className="w-full min-h-[48px] border border-ink bg-paper px-3 py-2 text-base text-ink"
-              >
-                <option value="latest">Latest First</option>
-                <option value="featured">Featured First</option>
-              </select>
-            </div>
+            {totalAvailable > 0 && (
+              <>
+                <div className="space-y-2">
+                  <label
+                    htmlFor="mobile-sort-select"
+                    className="block font-mono text-xs uppercase tracking-wider text-ink"
+                  >
+                    Sort Order
+                  </label>
+                  <select
+                    id="mobile-sort-select"
+                    value={sort}
+                    onChange={(e) => {
+                      setSort(e.target.value as "latest" | "featured");
+                      setVisibleCount(6);
+                    }}
+                    className="w-full min-h-[48px] border border-ink bg-paper px-3 py-2 text-base text-ink"
+                  >
+                    <option value="latest">Latest First</option>
+                    <option value="featured">Featured First</option>
+                  </select>
+                </div>
 
-            <div className="space-y-2">
-              <span className="block font-mono text-xs uppercase tracking-wider text-ink">
-                Layout Mode
-              </span>
-              <div className="grid grid-cols-2 border border-ink bg-paper">
-                <button
-                  type="button"
-                  onClick={() => setView("grid")}
-                  aria-pressed={view === "grid"}
-                  className={`min-h-[48px] px-3 inline-flex items-center justify-center gap-2 font-mono text-xs uppercase border-r border-ink ${
-                    view === "grid" ? "bg-ink text-paper" : "bg-paper text-ink"
-                  }`}
-                >
-                  <LayoutGrid className="h-4 w-4" aria-hidden="true" />
-                  Grid Cards
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setView("index")}
-                  aria-pressed={view === "index"}
-                  className={`min-h-[48px] px-3 inline-flex items-center justify-center gap-2 font-mono text-xs uppercase ${
-                    view === "index" ? "bg-ink text-paper" : "bg-paper text-ink"
-                  }`}
-                >
-                  <List className="h-4 w-4" aria-hidden="true" />
-                  Index List
-                </button>
-              </div>
-            </div>
+                <div className="space-y-2">
+                  <span className="block font-mono text-xs uppercase tracking-wider text-ink">
+                    Layout Mode
+                  </span>
+                  <div className="grid grid-cols-2 border border-ink bg-paper">
+                    <button
+                      type="button"
+                      onClick={() => setView("grid")}
+                      aria-pressed={view === "grid"}
+                      className={`min-h-[48px] px-3 inline-flex items-center justify-center gap-2 font-mono text-xs uppercase border-r border-ink ${
+                        view === "grid" ? "bg-ink text-paper" : "bg-paper text-ink"
+                      }`}
+                    >
+                      <LayoutGrid className="h-4 w-4" aria-hidden="true" />
+                      Grid Cards
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setView("index")}
+                      aria-pressed={view === "index"}
+                      className={`min-h-[48px] px-3 inline-flex items-center justify-center gap-2 font-mono text-xs uppercase ${
+                        view === "index" ? "bg-ink text-paper" : "bg-paper text-ink"
+                      }`}
+                    >
+                      <List className="h-4 w-4" aria-hidden="true" />
+                      Index List
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
 
             <div className="space-y-2">
               <span className="block font-mono text-xs uppercase tracking-wider text-ink">
@@ -472,6 +635,7 @@ export function ShowcaseClient() {
                   const active = category === cat;
                   const count =
                     cat === "All" ? totalAvailable : categoryCounts.get(cat) ?? 0;
+                  const showCount = totalAvailable > 0 && (cat === "All" || count > 0);
                   return (
                     <button
                       key={cat}
@@ -486,7 +650,9 @@ export function ShowcaseClient() {
                       }`}
                     >
                       <span>{cat}</span>
-                      <span className="tabular-nums opacity-75">({count})</span>
+                      {showCount && (
+                        <span className="tabular-nums opacity-75">({count})</span>
+                      )}
                     </button>
                   );
                 })}
@@ -546,46 +712,168 @@ export function ShowcaseClient() {
         </div>
       )}
 
-      {/* Error state */}
+      {/* Error state — strictly distinct from empty states */}
       {!loading && error && (
         <div
           role="alert"
-          className="border border-ink bg-mint p-10 text-center space-y-4"
+          className="border border-ink bg-mint p-6 sm:p-10 text-center space-y-4"
         >
           <RootSystemIllustration caption={null} className="w-24 h-20 mx-auto" />
-          <p className="font-serif text-2xl text-forest">{error}</p>
+          <div className="space-y-1.5">
+            <h2 className="font-serif text-2xl sm:text-3xl text-forest">
+              Unable to load archive right now.
+            </h2>
+            <p className="text-sm text-charcoal max-w-md mx-auto">
+              {error}
+            </p>
+          </div>
           <button
             type="button"
-            onClick={() => window.location.reload()}
-            className="min-h-[44px] border border-ink bg-lime px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-ink shadow-hard-sm"
+            onClick={() => {
+              setError(null);
+              setLoading(true);
+              setRetryTick((t) => t + 1);
+            }}
+            className="min-h-[48px] border border-ink bg-lime px-6 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-ink shadow-hard-sm"
           >
             Retry
           </button>
         </div>
       )}
 
-      {/* Empty state */}
-      {!loading && !error && items.length === 0 && (
-        <div className="border border-ink bg-mint p-12 text-center space-y-4">
-          <LeafVenationIllustration caption={null} className="w-24 h-20 mx-auto" />
-          <div className="space-y-1">
-            <p className="font-serif text-2xl text-forest">
-              No matching specimens found.
-            </p>
-            <p className="text-sm text-charcoal max-w-md mx-auto">
-              Clear your search query or switch back to all environmental tracks
-              to inspect the full archive.
+      {/* State 1: NO PUBLISHED PROJECTS YET (total = 0 and no filters applied — NOT an error!) */}
+      {!loading && !error && totalAvailable === 0 && !hasActiveFilters && (
+        <section
+          aria-live="polite"
+          className="border border-ink bg-mint px-5 py-8 sm:px-10 sm:py-10 text-center space-y-5"
+        >
+          <EmptyArchiveSpecimen reduced={reduced} />
+
+          <div className="space-y-2 max-w-xl mx-auto">
+            <h2 className="font-serif text-2xl sm:text-3xl tracking-tight text-forest">
+              The archive is <em className="italic font-normal text-ink">just beginning</em>.
+            </h2>
+            <p className="text-sm sm:text-base text-charcoal leading-relaxed">
+              Approved projects whose creators opted in to public showcase consent will appear here after institutional review.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={resetFilters}
-            className="min-h-[44px] border border-ink bg-lime px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-ink shadow-hard-sm"
-          >
-            Reset Filters
-          </button>
-        </div>
+
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+            {submissionsClosed ? (
+              <span className="border border-ink/40 bg-paper px-5 py-3 font-mono text-xs uppercase tracking-wider text-charcoal">
+                Submissions have closed
+              </span>
+            ) : (
+              <Link
+                href="/submit"
+                className="w-full sm:w-auto inline-flex min-h-[48px] items-center justify-center gap-2 border border-ink bg-lime px-6 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-ink shadow-hard transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5"
+              >
+                Submit your innovation
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            )}
+            <Link
+              href="/guidelines"
+              className="w-full sm:w-auto inline-flex min-h-[48px] items-center justify-center gap-2 border border-ink bg-paper px-6 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-ink hover:bg-sage/40"
+            >
+              Read Guidelines
+            </Link>
+          </div>
+        </section>
       )}
+
+      {/* State 2: NO MATCHES (active search/filter returned 0 results) */}
+      {!loading &&
+        !error &&
+        items.length === 0 &&
+        (totalAvailable > 0 || hasActiveFilters) && (
+          <section
+            aria-live="polite"
+            className="border border-ink bg-mint px-5 py-8 sm:px-10 sm:py-10 text-center space-y-5"
+          >
+            <div className="space-y-2 max-w-xl mx-auto">
+              <h2 className="font-serif text-2xl sm:text-3xl text-forest">
+                No specimens match your search.
+              </h2>
+              <p className="text-sm text-charcoal">
+                Remove one of the active filters below or browse another environmental track.
+              </p>
+            </div>
+
+            {/* Active removable filter chips */}
+            {hasActiveFilters && (
+              <div
+                className="flex flex-wrap items-center justify-center gap-2"
+                aria-label="Active filters"
+              >
+                {category !== "All" && (
+                  <button
+                    type="button"
+                    onClick={() => setCategory("All")}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 border border-ink bg-paper px-3 py-1.5 font-mono text-xs uppercase text-ink hover:bg-lime"
+                  >
+                    <span>Track: {category}</span>
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                )}
+                {search.trim().length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setSearch("")}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 border border-ink bg-paper px-3 py-1.5 font-mono text-xs text-ink hover:bg-lime"
+                  >
+                    <span>Query: &ldquo;{search.trim()}&rdquo;</span>
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                )}
+                {sort !== "latest" && (
+                  <button
+                    type="button"
+                    onClick={() => setSort("latest")}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 border border-ink bg-paper px-3 py-1.5 font-mono text-xs uppercase text-ink hover:bg-lime"
+                  >
+                    <span>Sort: Featured</span>
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="min-h-[48px] border border-ink bg-lime px-6 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-ink shadow-hard-sm"
+              >
+                Clear filters
+              </button>
+            </div>
+
+            {suggestedCategories.length > 0 && (
+              <div className="border-t border-ink/20 pt-4 space-y-2.5">
+                <p className="font-mono text-[11px] uppercase tracking-widest text-charcoal">
+                  Tracks with published entries
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  {suggestedCategories.map(([cat, count]) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => {
+                        setCategory(cat as EnvironmentalCategory);
+                        setSearch("");
+                        setVisibleCount(6);
+                      }}
+                      className="min-h-[44px] border border-ink bg-paper px-3.5 py-2 font-mono text-xs uppercase tracking-wider text-ink hover:bg-sage/60"
+                    >
+                      {cat} ({count})
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
+        )}
 
       {/* GRID VIEW: Zero-orphan dense bento specimen cards */}
       {!loading && !error && visibleItems.length > 0 && view === "grid" && (
