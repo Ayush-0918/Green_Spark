@@ -2,7 +2,7 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useDevicePerformance } from "@/hooks/useDevicePerformance";
 
 interface MagneticLinkProps {
   href: string;
@@ -11,8 +11,8 @@ interface MagneticLinkProps {
 }
 
 /**
- * Primary CTA with subtle magnetic pointer pull, lime fill, and active press state.
- * Respects prefers-reduced-motion.
+ * Primary CTA with subtle magnetic pointer pull strictly under fine mouse pointers.
+ * Respects prefers-reduced-motion and touch/coarse devices.
  */
 export function MagneticLink({
   href,
@@ -20,11 +20,18 @@ export function MagneticLink({
   className = "",
 }: MagneticLinkProps) {
   const ref = useRef<HTMLAnchorElement>(null);
-  const reduced = useReducedMotion();
+  const { shouldSimplifyMotion } = useDevicePerformance();
   const [pull, setPull] = useState({ x: 0, y: 0 });
 
   function onPointerMove(e: React.PointerEvent<HTMLAnchorElement>) {
-    if (reduced || !ref.current) return;
+    if (shouldSimplifyMotion || e.pointerType !== "mouse" || !ref.current) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia &&
+      !window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    ) {
+      return;
+    }
     const rect = ref.current.getBoundingClientRect();
     const dx = ((e.clientX - rect.left) / rect.width - 0.5) * 6;
     const dy = ((e.clientY - rect.top) / rect.height - 0.5) * 6;
@@ -42,7 +49,7 @@ export function MagneticLink({
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
       style={
-        reduced
+        shouldSimplifyMotion
           ? undefined
           : {
               transform: `translate3d(${pull.x}px, ${pull.y}px, 0)`,

@@ -9,7 +9,7 @@ import {
   LeafVenationIllustration,
   RootSystemIllustration,
 } from "@/components/BotanicalArt";
-import { EditorialReveal, EditorialLineReveal } from "@/components/Motion";
+import { EditorialReveal } from "@/components/Motion";
 import { FocusCategoriesGrid } from "@/components/FocusCategoriesGrid";
 import { ParticipationTimeline } from "@/components/ParticipationTimeline";
 import { FaqAccordion, type FaqItem } from "@/components/FaqAccordion";
@@ -54,19 +54,39 @@ export default function HomePage() {
   return (
     <div className="flex flex-col">
       <InAppBrowserBanner />
-      {/* HERO — subtle single gradient wash + slow drifting topographic contour */}
-      <section className="relative border-b border-ink bg-gradient-to-b from-mint/80 via-paper to-paper overflow-hidden">
+      {/* HERO — subtle single gradient wash + inline SVG topographic contours (never steals LCP) */}
+      <section className="relative border-b border-ink bg-gradient-to-b from-mint/85 via-paper to-paper overflow-hidden">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-8 bg-topo-pattern animate-topo-drift opacity-90"
-        />
+          className="pointer-events-none absolute -inset-8 animate-topo-drift"
+        >
+          <svg className="h-full w-full" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern
+                id="hero-topo-grid"
+                width="320"
+                height="320"
+                patternUnits="userSpaceOnUse"
+              >
+                <g fill="none" stroke="#123D2B" strokeOpacity="0.14" strokeWidth="1.1">
+                  <path d="M0 80 Q80 40 160 80 T320 80" />
+                  <path d="M0 160 Q80 120 160 160 T320 160" />
+                  <path d="M0 240 Q80 200 160 240 T320 240" />
+                  <circle cx="220" cy="110" r="55" />
+                  <circle cx="220" cy="110" r="90" strokeOpacity="0.09" />
+                </g>
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#hero-topo-grid)" />
+          </svg>
+        </div>
         <div
           aria-hidden="true"
           className="pointer-events-none absolute right-0 top-0 bottom-0 w-full lg:w-1/2 bg-[radial-gradient(circle_at_60%_45%,rgba(221,235,221,0.45),transparent_70%)]"
         />
-        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-8 pb-14 sm:pt-14 sm:pb-24">
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-8 pb-12 sm:pt-12 sm:pb-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-center">
-            <div className="min-w-0 lg:col-span-7 space-y-5 sm:space-y-6">
+            <div className="min-w-0 lg:col-span-7 space-y-5">
               <div className="flex flex-wrap items-center gap-2 sm:gap-3 font-mono text-[11px] sm:text-xs uppercase tracking-widest text-forest">
                 <span className="border border-ink bg-lime px-2.5 py-1 font-semibold text-ink">
                   {EVENT_CONFIG.name}
@@ -76,22 +96,22 @@ export default function HomePage() {
                 <span>{EVENT_CONFIG.participation.format}</span>
               </div>
 
-              <EditorialLineReveal>
-                <h1 className="font-serif text-[clamp(2.1rem,7.2vw,5.75rem)] leading-[1.02] tracking-[-0.03em] text-forest">
-                  Small Ideas. Big Impact.{" "}
-                  <em className="italic font-normal text-ink underline decoration-lime decoration-4 underline-offset-8">
+              <h1 className="font-serif text-[clamp(1.78rem,6.2vw,4.75rem)] leading-[1.03] tracking-[-0.03em] text-forest text-balance">
+                <span className="block whitespace-nowrap">Small Ideas.</span>
+                <span className="block whitespace-nowrap">Big Impact.</span>
+                <span className="block">
+                  <em className="italic font-normal text-ink hero-highlighter whitespace-nowrap">
                     Greener Tomorrow.
                   </em>
-                </h1>
-              </EditorialLineReveal>
+                </span>
+              </h1>
 
-              <p className="max-w-[62ch] text-base sm:text-lg text-charcoal leading-relaxed">
-                An environmental innovation ideathon hosted by the{" "}
+              <p className="max-w-[54ch] text-base sm:text-[17px] text-charcoal leading-relaxed">
+                An environmental ideathon by the{" "}
                 <strong className="font-semibold text-ink">
-                  {EVENT_CONFIG.organizer.full}
+                  {EVENT_CONFIG.organizer.council}
                 </strong>
-                . Submit original, practical solutions across ten ecological
-                tracks for formal evaluation and public showcase.
+                , CT Group, Shahpur Campus — submit original ideas across ten tracks.
               </p>
 
               <HeroActionsAndCountdown />
@@ -138,18 +158,11 @@ export default function HomePage() {
               <LeafVenationIllustration className="w-full max-w-[230px]" />
             </div>
 
-            <div className="lg:col-span-8 lg:border-l lg:border-ink/20 lg:pl-12 space-y-6 text-base sm:text-lg text-charcoal leading-relaxed max-w-[65ch]">
-              <p>
-                Environmental challenges rarely yield to abstract slogans. They
-                demand measurable interventions—low-cost water filtration,
-                stubble-burning alternatives, repairable electronics, and
-                practical waste recovery systems built for real-world
-                constraints.
-              </p>
+            <div className="lg:col-span-8 lg:border-l lg:border-ink/20 lg:pl-12 space-y-6 text-base sm:text-lg text-charcoal leading-relaxed max-w-[58ch]">
               <p>
                 {EVENT_CONFIG.name} invites individual students and builders to
-                translate field observations into documented, testable concepts
-                and prototypes. Every entry is evaluated rigorously on
+                submit practical solutions—across water, soil, clean energy,
+                stubble alternatives, and e-waste recovery—evaluated on
                 feasibility, ecological impact, originality, and clarity.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-0 border border-ink bg-mint">

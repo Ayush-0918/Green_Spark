@@ -162,47 +162,46 @@ export function HeroBotanicalGlobe() {
           xmlns="http://www.w3.org/2000/svg"
         >
           <defs>
-            {/* Directional upper-left glass lighting */}
-            <radialGradient id="glassSphereFill" cx="34%" cy="28%" r="72%">
-              <stop offset="0%" stopColor="#FCFCF5" stopOpacity="0.92" />
-              <stop offset="42%" stopColor="#DDEBDD" stopOpacity="0.58" />
-              <stop offset="82%" stopColor="#248A57" stopOpacity="0.16" />
-              <stop offset="100%" stopColor="#123D2B" stopOpacity="0.28" />
+            {/* Clean light cool glass gradient (mint-white to pale sage, zero muddy cast) */}
+            <radialGradient id="glassSphereFill" cx="34%" cy="26%" r="74%">
+              <stop offset="0%" stopColor="#FCFCF5" stopOpacity="0.96" />
+              <stop offset="52%" stopColor="#F5FAF5" stopOpacity="0.82" />
+              <stop offset="100%" stopColor="#DDEBDD" stopOpacity="0.62" />
             </radialGradient>
 
             {/* Restrained botanical lime backlight inside sphere */}
             <radialGradient id="limeInnerGlow" cx="48%" cy="46%" r="44%">
-              <stop offset="0%" stopColor="#C5E86C" stopOpacity="0.34" />
-              <stop offset="65%" stopColor="#DDEBDD" stopOpacity="0.1" />
+              <stop offset="0%" stopColor="#C5E86C" stopOpacity="0.28" />
+              <stop offset="65%" stopColor="#DDEBDD" stopOpacity="0.08" />
               <stop offset="100%" stopColor="#DDEBDD" stopOpacity="0" />
             </radialGradient>
 
-            {/* Lower-right inner crescent shadow */}
+            {/* Subtle lower-right rim depth */}
             <radialGradient id="innerRimShadow" cx="68%" cy="72%" r="62%">
-              <stop offset="55%" stopColor="#123D2B" stopOpacity="0" />
-              <stop offset="100%" stopColor="#0A1F15" stopOpacity="0.22" />
+              <stop offset="62%" stopColor="#DDEBDD" stopOpacity="0" />
+              <stop offset="100%" stopColor="#248A57" stopOpacity="0.12" />
             </radialGradient>
 
             {/* Soft contact shadow ellipse */}
             <radialGradient id="contactShadow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#0A1F15" stopOpacity="0.22" />
-              <stop offset="65%" stopColor="#123D2B" stopOpacity="0.08" />
+              <stop offset="0%" stopColor="#0A1F15" stopOpacity="0.18" />
+              <stop offset="65%" stopColor="#123D2B" stopOpacity="0.06" />
               <stop offset="100%" stopColor="#123D2B" stopOpacity="0" />
             </radialGradient>
 
             <clipPath id="globeClip">
-              <circle cx="230" cy="222" r="154" />
+              <circle cx="230" cy="222" r="172" />
             </clipPath>
           </defs>
 
           {/* Soft ground contact shadow beneath sphere */}
-          <ellipse cx="230" cy="404" rx="122" ry="15" fill="url(#contactShadow)" />
+          <ellipse cx="230" cy="414" rx="136" ry="14" fill="url(#contactShadow)" />
 
           {/* Outer dashed orbital ring + slow traveling dots */}
           <circle
             cx="230"
             cy="222"
-            r="196"
+            r="206"
             stroke="#0A1F15"
             strokeOpacity="0.15"
             strokeWidth="1"
@@ -211,9 +210,9 @@ export function HeroBotanicalGlobe() {
           <circle
             cx="230"
             cy="222"
-            r="176"
+            r="188"
             stroke="#123D2B"
-            strokeOpacity="0.24"
+            strokeOpacity="0.22"
             strokeWidth="1"
             strokeDasharray="7 5"
           />
@@ -231,22 +230,9 @@ export function HeroBotanicalGlobe() {
             <circle cx="230" cy="418" r="3" fill="#C5E86C" stroke="#0A1F15" strokeWidth="1.2" />
           </motion.g>
 
-          <motion.g
-            animate={animateLive ? { rotate: -360 } : { rotate: 0 }}
-            transition={
-              animateLive
-                ? { duration: 56, repeat: Infinity, ease: "linear" }
-                : { duration: 0 }
-            }
-            style={{ originX: "230px", originY: "222px" }}
-          >
-            <circle cx="54" cy="222" r="3.5" fill="#FCFCF5" stroke="#0A1F15" strokeWidth="1.3" />
-            <circle cx="406" cy="222" r="2.5" fill="#123D2B" />
-          </motion.g>
-
           {/* Glass sphere base + restrained lime ambient glow */}
-          <circle cx="230" cy="222" r="154" fill="url(#glassSphereFill)" />
-          <circle cx="230" cy="222" r="140" fill="url(#limeInnerGlow)" />
+          <circle cx="230" cy="222" r="172" fill="url(#glassSphereFill)" />
+          <circle cx="230" cy="222" r="154" fill="url(#limeInnerGlow)" />
 
           {/* Clipped interior: depth-faded lat/long graticules + botanical specimen + soil horizon */}
           <g clipPath="url(#globeClip)">
@@ -257,17 +243,17 @@ export function HeroBotanicalGlobe() {
               transition={{ duration: 0.65, delay: 0.35, ease: EASE_EDITORIAL }}
               style={reduced ? undefined : { x: gridShiftX, y: gridShiftY }}
             >
-              <ellipse cx="230" cy="222" rx="54" ry="154" stroke="#123D2B" strokeOpacity="0.34" strokeWidth="1.1" />
-              <ellipse cx="230" cy="222" rx="108" ry="154" stroke="#123D2B" strokeOpacity="0.18" strokeWidth="1" />
-              <ellipse cx="230" cy="222" rx="154" ry="46" stroke="#123D2B" strokeOpacity="0.32" strokeWidth="1.1" />
-              <ellipse cx="230" cy="222" rx="154" ry="102" stroke="#123D2B" strokeOpacity="0.16" strokeWidth="1" />
-              <line x1="76" y1="222" x2="384" y2="222" stroke="#0A1F15" strokeOpacity="0.22" strokeWidth="1" />
-              <line x1="230" y1="68" x2="230" y2="376" stroke="#0A1F15" strokeOpacity="0.22" strokeWidth="1" />
+              <ellipse cx="230" cy="222" rx="60" ry="172" stroke="#123D2B" strokeOpacity="0.28" strokeWidth="1.1" />
+              <ellipse cx="230" cy="222" rx="120" ry="172" stroke="#123D2B" strokeOpacity="0.16" strokeWidth="1" />
+              <ellipse cx="230" cy="222" rx="172" ry="52" stroke="#123D2B" strokeOpacity="0.26" strokeWidth="1.1" />
+              <ellipse cx="230" cy="222" rx="172" ry="114" stroke="#123D2B" strokeOpacity="0.14" strokeWidth="1" />
+              <line x1="58" y1="222" x2="402" y2="222" stroke="#0A1F15" strokeOpacity="0.18" strokeWidth="1" />
+              <line x1="230" y1="50" x2="230" y2="394" stroke="#0A1F15" strokeOpacity="0.18" strokeWidth="1" />
             </motion.g>
 
             {/* Lower soil/substrate contour horizon inside glass globe */}
             <path
-              d="M72 308 Q150 288 230 302 T388 300 L388 386 L72 386 Z"
+              d="M54 316 Q142 296 230 310 T406 308 L406 402 L54 402 Z"
               fill="#123D2B"
               fillOpacity="0.1"
             />
@@ -542,22 +528,22 @@ export function HeroBotanicalGlobe() {
             </motion.g>
 
             {/* Lower-right inner shadow + upper-left specular highlight arc */}
-            <circle cx="230" cy="222" r="154" fill="url(#innerRimShadow)" />
+            <circle cx="230" cy="222" r="172" fill="url(#innerRimShadow)" />
             <motion.path
-              d="M114 148 C134 108, 178 82, 224 80"
+              d="M104 140 C126 96, 174 70, 224 68"
               stroke="#FCFCF5"
               strokeWidth="4.5"
               strokeLinecap="round"
-              strokeOpacity="0.82"
-              animate={animateLive ? { opacity: [0.65, 0.95, 0.65] } : { opacity: 0.8 }}
+              strokeOpacity="0.88"
+              animate={animateLive ? { opacity: [0.68, 0.96, 0.68] } : { opacity: 0.85 }}
               transition={animateLive ? { duration: 7, repeat: Infinity, ease: "easeInOut" } : undefined}
             />
             <path
-              d="M96 184 C98 172, 102 162, 106 154"
+              d="M84 182 C87 168, 92 156, 97 148"
               stroke="#FCFCF5"
               strokeWidth="3"
               strokeLinecap="round"
-              strokeOpacity="0.65"
+              strokeOpacity="0.72"
             />
           </g>
 
@@ -565,7 +551,7 @@ export function HeroBotanicalGlobe() {
           <motion.circle
             cx="230"
             cy="222"
-            r="154"
+            r="172"
             stroke="#123D2B"
             strokeWidth="1.75"
             initial={reduced ? false : { pathLength: 0 }}
@@ -575,19 +561,19 @@ export function HeroBotanicalGlobe() {
           <circle
             cx="230"
             cy="222"
-            r="155.5"
+            r="173.5"
             stroke="#FCFCF5"
             strokeOpacity="0.6"
             strokeWidth="0.9"
           />
 
-          {/* Floating winged samara seeds outside the globe */}
+          {/* Subtle floating samara seed inside top-left orbit clear of bottom caption */}
           <motion.g
             style={reduced ? undefined : { x: pollenShiftX, y: pollenShiftY }}
             animate={animateLive ? { y: [0, -7, 0] } : undefined}
             transition={animateLive ? { duration: 7.5, repeat: Infinity, ease: "easeInOut" } : undefined}
           >
-            <g transform="translate(58, 92) rotate(-20)">
+            <g transform="translate(52, 82) rotate(-20)">
               <path
                 d="M0 11 C7 -1, 22 -1, 25 9 C17 17, 6 16, 0 11 Z"
                 fill="#C5E86C"
@@ -596,20 +582,12 @@ export function HeroBotanicalGlobe() {
               />
               <circle cx="4" cy="11" r="2.2" fill="#123D2B" />
             </g>
-            <g transform="translate(362, 326) rotate(24)">
-              <path
-                d="M0 10 C8 -2, 23 0, 25 11 C15 19, 4 15, 0 10 Z"
-                fill="#DDEBDD"
-                stroke="#0A1F15"
-                strokeWidth="1.4"
-              />
-            </g>
           </motion.g>
         </svg>
       </motion.div>
 
-      {/* Clean padded specimen plate caption — never overlaps border */}
-      <div className="pt-3.5 px-1 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-widest text-charcoal">
+      {/* Clean padded specimen plate caption — >=16px below border */}
+      <div className="pt-4 px-1 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-widest text-charcoal">
         <span>{(reduced ? CAPTION_TEXT : CAPTION_TEXT.slice(0, typedLen))}</span>
         <span className="tabular-nums text-forest font-medium">
           31°13&apos;{latSeconds}&quot;N · 75°33&apos;{lonSeconds}&quot;E

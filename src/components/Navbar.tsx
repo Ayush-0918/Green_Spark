@@ -60,8 +60,8 @@ export function Navbar() {
   }, [mobileOpen]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-ink bg-paper/98 pt-[env(safe-area-inset-top)]">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-3 sm:px-6 lg:px-8 h-[72px] sm:h-[78px] gap-2 sm:gap-4">
+    <header className="sticky top-0 z-50 border-b border-ink bg-paper pt-[env(safe-area-inset-top)]">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-3 sm:px-6 lg:px-8 h-[68px] sm:h-[76px] gap-2 sm:gap-4">
         <div className="flex items-center min-w-0">
           <Link
             href="/"
@@ -75,7 +75,7 @@ export function Navbar() {
         {/* Desktop navigation */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-2"
+          className="hidden md:flex items-center gap-1 lg:gap-2"
         >
           {NAV_LINKS.map((item) => {
             const active =
@@ -88,7 +88,7 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="ml-3 inline-flex min-h-[44px] items-center gap-2 border border-ink bg-lime px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-ink shadow-hard-sm transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0 active:translate-y-0"
+                  className="ml-3 inline-flex min-h-[44px] items-center gap-2 border border-ink bg-lime px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-ink shadow-hard-sm transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0 active:translate-y-0"
                 >
                   Submit
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -100,10 +100,10 @@ export function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`inline-flex min-h-[44px] items-center px-3.5 py-2 font-mono text-xs uppercase tracking-wider transition-colors ${
+                className={`inline-flex min-h-[44px] items-center px-3 py-2 font-mono text-xs uppercase tracking-wider transition-colors ${
                   active
-                    ? "text-ink font-semibold underline decoration-forest decoration-2 underline-offset-8"
-                    : "text-charcoal hover:text-ink"
+                    ? "text-ink font-semibold bg-mint border border-ink/25"
+                    : "text-charcoal hover:text-ink border border-transparent hover:bg-mint/60"
                 }`}
               >
                 {item.label}

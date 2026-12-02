@@ -28,6 +28,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 84px;
   background-color: var(--color-paper);
   color: var(--color-ink);
 }
@@ -97,9 +98,44 @@ textarea {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.032'/%3E%3C/svg%3E");
 }
 
-/* Subtle topographic contour SVG pattern (<6% opacity) with slow GPU drift */
+/* Topographic contour subtle pattern for sub-headers (keep opacity gentle so never competing with text) */
 .bg-topo-pattern {
-  background-image: url("data:image/svg+xml,%3Csvg width='320' height='320' viewBox='0 0 320 320' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23123D2B' stroke-opacity='0.075' stroke-width='1'%3E%3Cpath d='M0 80 Q80 40 160 80 T320 80'/%3E%3Cpath d='M0 160 Q80 120 160 160 T320 160'/%3E%3Cpath d='M0 240 Q80 200 160 240 T320 240'/%3E%3Ccircle cx='220' cy='110' r='55'/%3E%3Ccircle cx='220' cy='110' r='90'/%3E%3C/g%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg width='320' height='320' viewBox='0 0 320 320' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23123D2B' stroke-opacity='0.095' stroke-width='1'%3E%3Cpath d='M0 80 Q80 40 160 80 T320 80'/%3E%3Cpath d='M0 160 Q80 120 160 160 T320 160'/%3E%3Cpath d='M0 240 Q80 200 160 240 T320 240'/%3E%3Ccircle cx='220' cy='110' r='55'/%3E%3Ccircle cx='220' cy='110' r='90'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Single continuous lime highlighter swipe behind italic display words */
+@keyframes hero-highlight-swipe {
+  from {
+    background-size: 0% 100%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}
+
+.hero-highlighter {
+  display: inline;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  background-image: linear-gradient(
+    to bottom,
+    transparent 56%,
+    rgba(197, 232, 108, 0.92) 56%,
+    rgba(197, 232, 108, 0.92) 92%,
+    transparent 92%
+  );
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 100% 100%;
+  padding-inline: 0.08em;
+  animation: hero-highlight-swipe 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-highlighter {
+    animation: none;
+    background-size: 100% 100%;
+  }
 }
 
 @keyframes topo-drift {

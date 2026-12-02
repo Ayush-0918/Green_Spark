@@ -14,7 +14,7 @@ export function BrandLogos({ compact = false }: BrandLogosProps) {
   const iicSize = compact ? 44 : 54;
 
   return (
-    <div className="inline-flex items-center gap-2 sm:gap-4 bg-white px-2.5 sm:px-4 py-1.5 sm:py-2 border border-ink/15 min-w-0 max-w-full">
+    <div className="inline-flex items-center gap-2.5 sm:gap-4 bg-white px-2.5 sm:px-3.5 py-1.5 border border-ink/25 min-w-0 max-w-full">
       <div className="shrink-0 flex items-center">
         <Image
           src="/brand/ct-group-logo.jpg"
