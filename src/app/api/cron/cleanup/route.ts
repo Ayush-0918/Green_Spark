@@ -42,3 +42,7 @@ export async function POST(req: NextRequest) {
 
   return NextResponse.json({ ok: true, removedSubmissions, removedFiles });
 }
+
+export async function GET(req: NextRequest) {
+  return POST(req);
+}

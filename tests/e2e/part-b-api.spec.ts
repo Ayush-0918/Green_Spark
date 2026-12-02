@@ -25,8 +25,11 @@ test.describe("Part B API Access Control & Auth Boundaries", () => {
     });
     expect(judgeEval.status()).toBe(403);
 
-    const cron = await request.post("/api/cron/cleanup");
-    expect(cron.status()).toBe(401);
+    const cronPost = await request.post("/api/cron/cleanup");
+    expect(cronPost.status()).toBe(401);
+
+    const cronGet = await request.get("/api/cron/cleanup");
+    expect(cronGet.status()).toBe(401);
   });
 
   test("staff login page renders without any public sign-up option", async ({

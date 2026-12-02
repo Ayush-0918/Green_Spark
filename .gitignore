@@ -43,3 +43,7 @@ next-env.d.ts
 
 # Supabase CLI temp
 supabase/.temp/
+
+# Playwright artifacts
+/test-results/
+/playwright-report/
