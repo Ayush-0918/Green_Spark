@@ -371,17 +371,10 @@ export function ShowcaseClient() {
                     }}
                     className={`relative snap-start min-h-[44px] px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider transition-colors whitespace-nowrap flex items-center gap-2 border ${
                       active
-                        ? "border-ink text-ink font-semibold"
+                        ? "border-ink bg-lime text-ink font-semibold"
                         : "border-transparent text-charcoal hover:border-ink/30 hover:text-ink"
                     }`}
                   >
-                    {active && (
-                      <motion.span
-                        layoutId={reduced ? undefined : "active-category-chip"}
-                        transition={{ duration: 0.28, ease: EASE_EDITORIAL }}
-                        className="absolute inset-0 bg-lime -z-10"
-                      />
-                    )}
                     <span>{cat}</span>
                     {showCount && (
                       <span className="text-[10px] opacity-75 tabular-nums">
@@ -423,7 +416,8 @@ export function ShowcaseClient() {
               <input
                 ref={searchInputRef}
                 id="showcase-search"
-                type="search"
+                type="text"
+                inputMode="search"
                 enterKeyHint="search"
                 value={search}
                 onChange={(e) => {

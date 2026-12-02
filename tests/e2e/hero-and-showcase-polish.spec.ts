@@ -93,7 +93,7 @@ test.describe("Green Spark 2026 — Hero, Countdown & Showcase Polish", () => {
 
       await page.goto("/", { waitUntil: "networkidle" });
       await page.evaluate(() => document.fonts.ready);
-      await page.waitForTimeout(1100);
+      await page.waitForTimeout(2400);
 
       await expect(page.getByRole("heading", { level: 1 })).toContainText(
         "Small Ideas."
