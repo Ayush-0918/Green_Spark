@@ -251,17 +251,17 @@ export function Countdown({
         </span>
 
         {under1Hour ? (
-          <span className="inline-flex min-h-[24px] items-center gap-1.5 border border-lime bg-lime px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink">
+          <span className="inline-flex min-h-[24px] items-center justify-end gap-1.5 border border-lime bg-lime px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink">
             <span className="h-2 w-2 rounded-full bg-ink animate-pulse" aria-hidden="true" />
             Under 1h Left · IST
           </span>
         ) : isToday ? (
-          <span className="inline-flex min-h-[24px] items-center gap-1.5 border border-ink bg-lime px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink">
+          <span className="inline-flex min-h-[24px] items-center justify-end gap-1.5 border border-ink bg-lime px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink">
             <span className="h-2 w-2 rounded-full bg-ink animate-pulse" aria-hidden="true" />
             Closes today · 6 PM IST
           </span>
         ) : (
-          <span className="inline-flex min-h-[24px] items-center gap-1.5 border border-transparent py-0.5 font-mono text-[11px] uppercase tracking-wider text-forest font-semibold">
+          <span className="inline-flex min-h-[24px] items-center justify-end gap-1.5 border border-transparent py-0.5 font-mono text-[11px] uppercase tracking-wider text-forest font-semibold">
             <span className="h-2 w-2 rounded-full bg-emerald" aria-hidden="true" />
             Open · IST
           </span>

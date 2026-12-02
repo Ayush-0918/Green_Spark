@@ -4,8 +4,8 @@ import { ArrowRight, ArrowUpRight, Calendar, MapPin, User } from "lucide-react";
 import { EVENT_CONFIG } from "@/config/event";
 import { HeroActionsAndCountdown } from "@/components/HeroActionsAndCountdown";
 import { InAppBrowserBanner } from "@/components/InAppBrowserBanner";
+import { BiosphereSpecimen } from "@/components/BiosphereSpecimen";
 import {
-  HeroBotanicalGlobe,
   LeafVenationIllustration,
   RootSystemIllustration,
 } from "@/components/BotanicalArt";
@@ -107,18 +107,18 @@ export default function HomePage() {
               </h1>
 
               <p className="max-w-[54ch] text-base sm:text-[17px] text-charcoal leading-relaxed">
-                An environmental ideathon by the{" "}
+                Environmental ideathon by{" "}
                 <strong className="font-semibold text-ink">
-                  {EVENT_CONFIG.organizer.council}
-                </strong>
-                , CT Group, Shahpur Campus — submit original ideas across ten tracks.
+                  Institution&apos;s Innovation Council
+                </strong>{" "}
+                (IIC), CT Group, Shahpur — submit original ideas across ten tracks.
               </p>
 
               <HeroActionsAndCountdown />
             </div>
 
             <div className="lg:col-span-5">
-              <HeroBotanicalGlobe />
+              <BiosphereSpecimen />
             </div>
           </div>
         </div>

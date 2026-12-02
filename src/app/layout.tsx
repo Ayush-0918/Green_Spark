@@ -92,7 +92,7 @@ export default function RootLayout({
         </a>
         <Suspense
           fallback={
-            <div className="h-[72px] sm:h-[78px] border-b border-ink bg-paper" />
+            <div className="h-[73px] sm:h-[79px] border-b border-ink bg-paper" />
           }
         >
           <Navbar />

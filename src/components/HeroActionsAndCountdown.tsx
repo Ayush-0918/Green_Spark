@@ -8,7 +8,7 @@ import { Countdown } from "@/components/Countdown";
 import { MagneticLink } from "@/components/MagneticButton";
 
 const TRUST_FACTS = [
-  EVENT_CONFIG.participation.format,
+  "Individual · Open to all",
   `${EVENT_CONFIG.categories.length} Tracks`,
   "Winner, 1st & 2nd Runner-up",
   "Participation e-certificates",
@@ -67,7 +67,7 @@ export function HeroActionsAndCountdown() {
       {/* Verified event trust strip */}
       <ul
         aria-label="Verified participation highlights"
-        className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 font-mono text-[10.5px] uppercase tracking-wider text-charcoal border-y border-ink/15 py-2.5"
+        className="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[10px] uppercase tracking-wider text-charcoal border-y border-ink/15 py-2.5"
       >
         {TRUST_FACTS.map((fact) => (
           <li key={fact} className="inline-flex items-center gap-1.5">
