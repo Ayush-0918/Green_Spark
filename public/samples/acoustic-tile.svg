@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <rect width="800" height="500" fill="#FCFCF5"/>
+  <rect x="96" y="64" width="608" height="340" fill="#F5FAF5" stroke="#0A1F15" stroke-width="1.5"/>
+  <!-- Left perforated ABS face -->
+  <rect x="128" y="96" width="248" height="236" fill="#DDEBDD" stroke="#0A1F15" stroke-width="1.5"/>
+  <g stroke="#0A1F15" stroke-width="1.5" fill="#FCFCF5">
+    <circle cx="192" cy="154" r="14"/><circle cx="252" cy="154" r="14"/><circle cx="312" cy="154" r="14"/>
+    <circle cx="192" cy="214" r="14"/><circle cx="252" cy="214" r="14"/><circle cx="312" cy="214" r="14"/>
+    <circle cx="192" cy="274" r="14"/><circle cx="252" cy="274" r="14"/><circle cx="312" cy="274" r="14"/>
+  </g>
+  <!-- Right coir damping core -->
+  <rect x="424" y="96" width="248" height="236" fill="#C5E86C" fill-opacity="0.32" stroke="#0A1F15" stroke-width="1.5"/>
+  <g stroke="#123D2B" stroke-width="1.5" fill="none">
+    <path d="M452 146 Q492 126 532 146 T612 146 T646 146"/>
+    <path d="M452 192 Q492 172 532 192 T612 192 T646 192"/>
+    <path d="M452 238 Q492 218 532 238 T612 238 T646 238"/>
+    <path d="M452 284 Q492 264 532 284 T612 284 T646 284"/>
+  </g>
+  <!-- Clear labels inside bottom band -->
+  <text x="252" y="374" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="600" fill="#0A1F15" letter-spacing="0.8">01 · PERFORATED ABS FACE</text>
+  <text x="548" y="374" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="600" fill="#0A1F15" letter-spacing="0.8">02 · COIR DAMPING CORE</text>
+  <text x="96" y="446" font-family="ui-monospace, monospace" font-size="11" fill="#172B21" letter-spacing="1">SPECIMEN SCHEMATIC · ACOUSTIC COMPOSITE</text>
+</svg>

@@ -1,0 +1,356 @@
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import crypto from "node:crypto";
+import { EVENT_CONFIG } from "@/config/event";
+import { fullSubmissionSchema } from "@/lib/validation";
+import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { verifyBotProtection } from "@/lib/security/turnstile";
+import { checkRateLimit } from "@/lib/security/rate-limit";
+import {
+  hasSuspiciousExtension,
+  sanitizeFilename,
+} from "@/lib/security/magic-bytes";
+import {
+  computeDuplicateHash,
+  generateSubmissionCode,
+  isSubmissionWindowOpen,
+} from "@/lib/submission-helpers";
+
+const fileMetadataSchema = z.object({
+  clientId: z.string().min(1).max(80),
+  originalFilename: z.string().min(1).max(200),
+  fileType: z.enum(["image", "pdf", "ppt"]),
+  mimeType: z.string().min(3).max(150),
+  fileSize: z.number().int().positive(),
+});
+
+const initRequestSchema = z.object({
+  submission: fullSubmissionSchema,
+  files: z.array(fileMetadataSchema).min(1).max(7),
+  idempotencyKey: z.string().min(8).max(120),
+  turnstileToken: z.string().optional(),
+  honeypot: z.string().optional(),
+  startedAt: z.number().optional(),
+});
+
+const ALLOWED_MIMES: Record<"image" | "pdf" | "ppt", Set<string>> = {
+  image: new Set(["image/jpeg", "image/png", "image/webp"]),
+  pdf: new Set(["application/pdf"]),
+  ppt: new Set([
+    "application/vnd.ms-powerpoint",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  ]),
+};
+
+export async function POST(req: NextRequest) {
+  const admin = getSupabaseAdmin({ optional: true });
+  if (!admin) {
+    return NextResponse.json(
+      {
+        error: "BACKEND_NOT_CONFIGURED",
+        message:
+          "Supabase environment variables are not configured on this server.",
+      },
+      { status: 503 }
+    );
+  }
+
+  let rawBody: unknown;
+  try {
+    rawBody = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+  }
+
+  const parsed = initRequestSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return NextResponse.json(
+      {
+        error: "VALIDATION_ERROR",
+        issues: parsed.error.flatten(),
+      },
+      { status: 400 }
+    );
+  }
+
+  const { submission, files, idempotencyKey, turnstileToken, honeypot, startedAt } =
+    parsed.data;
+
+  // 1. Bot protection
+  const ip =
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const bot = await verifyBotProtection({
+    turnstileToken,
+    honeypot,
+    startedAt,
+    remoteIp: ip,
+  });
+  if (!bot.ok) {
+    return NextResponse.json(
+      { error: "BOT_CHECK_FAILED", message: bot.reason },
+      { status: 400 }
+    );
+  }
+
+  // 2. Rate limiting (IP & Email)
+  const ipRate = await checkRateLimit(`sub:ip:${ip}`, 10, 3600);
+  if (!ipRate.allowed) {
+    return NextResponse.json(
+      { error: "RATE_LIMITED", message: "Too many submission attempts from this IP." },
+      { status: 429 }
+    );
+  }
+  const emailRate = await checkRateLimit(
+    `sub:email:${submission.email.toLowerCase()}`,
+    5,
+    3600
+  );
+  if (!emailRate.allowed) {
+    return NextResponse.json(
+      { error: "RATE_LIMITED", message: "Too many attempts for this email address." },
+      { status: 429 }
+    );
+  }
+
+  // 3. Server-side deadline & open state check
+  const { data: settings } = await admin
+    .from("event_settings")
+    .select("submission_open, submission_deadline")
+    .eq("id", true)
+    .maybeSingle();
+
+  const windowCheck = isSubmissionWindowOpen({
+    submissionOpen: settings?.submission_open ?? true,
+    deadlineISO: settings?.submission_deadline ?? EVENT_CONFIG.dates.deadlineISO,
+  });
+  if (!windowCheck.open) {
+    return NextResponse.json(
+      { error: "SUBMISSIONS_CLOSED", message: windowCheck.reason },
+      { status: 403 }
+    );
+  }
+
+  // 4. Validate file counts, sizes, MIME, extensions
+  let imageCount = 0;
+  let pdfCount = 0;
+  let pptCount = 0;
+  let totalBytes = 0;
+
+  for (const f of files) {
+    if (hasSuspiciousExtension(f.originalFilename)) {
+      return NextResponse.json(
+        { error: "INVALID_FILE", message: `Disallowed filename: ${f.originalFilename}` },
+        { status: 400 }
+      );
+    }
+    if (!ALLOWED_MIMES[f.fileType].has(f.mimeType)) {
+      return NextResponse.json(
+        { error: "INVALID_FILE", message: `Unsupported MIME type: ${f.mimeType}` },
+        { status: 400 }
+      );
+    }
+    if (f.fileType === "image") {
+      imageCount += 1;
+      if (f.fileSize > EVENT_CONFIG.limits.imageMaxBytes) {
+        return NextResponse.json(
+          { error: "FILE_TOO_LARGE", message: "Image exceeds 5 MB limit." },
+          { status: 400 }
+        );
+      }
+    } else if (f.fileType === "pdf") {
+      pdfCount += 1;
+      if (f.fileSize > EVENT_CONFIG.limits.pdfMaxBytes) {
+        return NextResponse.json(
+          { error: "FILE_TOO_LARGE", message: "PDF exceeds 10 MB limit." },
+          { status: 400 }
+        );
+      }
+    } else if (f.fileType === "ppt") {
+      pptCount += 1;
+      if (f.fileSize > EVENT_CONFIG.limits.pptMaxBytes) {
+        return NextResponse.json(
+          { error: "FILE_TOO_LARGE", message: "PPT/PPTX exceeds 15 MB limit." },
+          { status: 400 }
+        );
+      }
+    }
+    totalBytes += f.fileSize;
+  }
+
+  if (
+    imageCount < EVENT_CONFIG.limits.minImages ||
+    imageCount > EVENT_CONFIG.limits.maxImages ||
+    pdfCount > EVENT_CONFIG.limits.maxPdfs ||
+    pptCount > EVENT_CONFIG.limits.maxPpts ||
+    totalBytes > EVENT_CONFIG.limits.totalMaxBytes
+  ) {
+    return NextResponse.json(
+      { error: "INVALID_FILE_COUNTS", message: "File counts or total 30 MB limit violated." },
+      { status: 400 }
+    );
+  }
+
+  // 5. Idempotency check
+  const { data: existingIdem } = await admin
+    .from("submissions")
+    .select("id, submission_code, upload_completed")
+    .eq("idempotency_key", idempotencyKey)
+    .maybeSingle();
+
+  if (existingIdem?.upload_completed) {
+    return NextResponse.json({
+      alreadyCompleted: true,
+      submissionId: existingIdem.id,
+      submissionCode: existingIdem.submission_code,
+    });
+  }
+
+  // 6. Duplicate hash & per-email cap
+  const duplicateHash = computeDuplicateHash(submission.email, submission.ideaTitle);
+  const { data: dupRow } = await admin
+    .from("submissions")
+    .select("id")
+    .eq("duplicate_hash", duplicateHash)
+    .eq("upload_completed", true)
+    .maybeSingle();
+
+  if (dupRow) {
+    return NextResponse.json(
+      {
+        error: "DUPLICATE_SUBMISSION",
+        message: "A submission with this email and title has already been registered.",
+      },
+      { status: 409 }
+    );
+  }
+
+  const { count: emailCount } = await admin
+    .from("submissions")
+    .select("id", { count: "exact", head: true })
+    .eq("upload_completed", true)
+    .ilike("email", submission.email.trim());
+
+  if ((emailCount ?? 0) >= EVENT_CONFIG.limits.maxSubmissionsPerEmail) {
+    return NextResponse.json(
+      {
+        error: "EMAIL_CAP_REACHED",
+        message: `Maximum ${EVENT_CONFIG.limits.maxSubmissionsPerEmail} submissions per email reached.`,
+      },
+      { status: 429 }
+    );
+  }
+
+  // 7. Create draft submission with collision-retried code
+  let submissionId = existingIdem?.id;
+  let submissionCode = existingIdem?.submission_code;
+
+  if (!submissionId) {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const candidate = generateSubmissionCode();
+      const { data: inserted, error: insertErr } = await admin
+        .from("submissions")
+        .insert({
+          submission_code: candidate,
+          idempotency_key: idempotencyKey,
+          participant_name: submission.participantName,
+          email: submission.email.toLowerCase(),
+          phone: submission.phone ?? "",
+          institution: submission.institution,
+          department: submission.department,
+          course: submission.course,
+          academic_year: submission.academicYear,
+          roll_number: submission.rollNumber ?? "",
+          idea_title: submission.ideaTitle,
+          category: submission.category,
+          description: submission.description,
+          problem_statement: submission.problemStatement,
+          proposed_solution: submission.proposedSolution,
+          environmental_impact: submission.environmentalImpact,
+          prototype_status: submission.prototypeStatus,
+          project_url: submission.projectUrl || null,
+          originality_declaration: submission.originalityDeclaration,
+          institutional_evaluation_consent:
+            submission.institutionalEvaluationConsent,
+          public_showcase_consent: submission.publicShowcaseConsent,
+          duplicate_hash: duplicateHash,
+          upload_completed: false,
+        })
+        .select("id, submission_code")
+        .single();
+
+      if (!insertErr && inserted) {
+        submissionId = inserted.id;
+        submissionCode = inserted.submission_code;
+        break;
+      }
+    }
+  }
+
+  if (!submissionId || !submissionCode) {
+    return NextResponse.json(
+      { error: "DB_ERROR", message: "Could not initialize submission draft." },
+      { status: 500 }
+    );
+  }
+
+  // 8. Issue signed upload URLs for each file
+  const uploadTargets: Array<{
+    clientId: string;
+    fileId: string;
+    storagePath: string;
+    signedUrl: string;
+    token: string;
+  }> = [];
+
+  for (const f of files) {
+    const ext = sanitizeFilename(f.originalFilename).split(".").pop()?.toLowerCase() || "bin";
+    const storagePath = `submissions/${submissionId}/${crypto.randomUUID()}.${ext}`;
+
+    const { data: fileRow, error: fileInsertErr } = await admin
+      .from("submission_files")
+      .insert({
+        submission_id: submissionId,
+        original_filename: sanitizeFilename(f.originalFilename),
+        storage_path: storagePath,
+        file_type: f.fileType,
+        mime_type: f.mimeType,
+        file_size: f.fileSize,
+        is_public: submission.publicShowcaseConsent,
+        upload_status: "pending",
+      })
+      .select("id")
+      .single();
+
+    if (fileInsertErr || !fileRow) {
+      return NextResponse.json(
+        { error: "FILE_INIT_ERROR", message: "Failed to register upload metadata." },
+        { status: 500 }
+      );
+    }
+
+    const { data: signed, error: signErr } = await admin.storage
+      .from("submission-files")
+      .createSignedUploadUrl(storagePath);
+
+    if (signErr || !signed) {
+      return NextResponse.json(
+        { error: "STORAGE_SIGN_ERROR", message: "Failed to create signed upload URL." },
+        { status: 500 }
+      );
+    }
+
+    uploadTargets.push({
+      clientId: f.clientId,
+      fileId: fileRow.id,
+      storagePath,
+      signedUrl: signed.signedUrl,
+      token: signed.token,
+    });
+  }
+
+  return NextResponse.json({
+    submissionId,
+    submissionCode,
+    uploadTargets,
+  });
+}

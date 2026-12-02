@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <rect width="800" height="500" fill="#123D2B"/>
+  <!-- Outer frame -->
+  <rect x="48" y="42" width="704" height="416" fill="none" stroke="#DDEBDD" stroke-opacity="0.35" stroke-width="1"/>
+  <!-- Top label well clear of solar cap -->
+  <rect x="210" y="64" width="380" height="32" fill="#0A1F15" stroke="#C5E86C" stroke-width="1"/>
+  <text x="400" y="84" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="600" fill="#C5E86C" letter-spacing="0.8">2W SOLAR PV + MOISTURE / TEMP SENSOR</text>
+  <!-- Probe assembly -->
+  <rect x="350" y="122" width="100" height="56" fill="#172B21" stroke="#C5E86C" stroke-width="1.5"/>
+  <line x1="400" y1="178" x2="400" y2="378" stroke="#FCFCF5" stroke-width="2"/>
+  <polygon points="392,378 408,378 400,398" fill="#C5E86C"/>
+  <!-- Sensor collar -->
+  <circle cx="400" cy="242" r="22" fill="#248A57" stroke="#FCFCF5" stroke-width="1.5"/>
+  <path d="M400 220 C418 220 428 202 444 196" stroke="#C5E86C" stroke-width="1.5" fill="none"/>
+  <!-- Soil & stubble horizon line (above label) -->
+  <line x1="88" y1="306" x2="712" y2="306" stroke="#DDEBDD" stroke-width="1.5"/>
+  <path d="M108 306 Q188 274 268 306 T428 306 T588 306 T692 306" stroke="#C5E86C" stroke-opacity="0.55" stroke-width="1.5" fill="none"/>
+  <!-- Bottom horizon label cleanly placed below probe tip in dark plate -->
+  <rect x="220" y="408" width="360" height="30" fill="#0A1F15" stroke="#DDEBDD" stroke-opacity="0.5" stroke-width="1"/>
+  <text x="400" y="427" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="600" fill="#DDEBDD" letter-spacing="0.8">SOIL &amp; STUBBLE WINDROW HORIZON</text>
+</svg>

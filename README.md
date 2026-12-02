@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GREEN SPARK 2026 — Innovation for a Greener Tomorrow
 
-## Getting Started
+Environmental innovation ideathon platform for **Institution's Innovation Council (IIC), CT Group of Institutions, Shahpur Campus, Jalandhar**.
 
-First, run the development server:
+## 1. Local Development
 
 ```bash
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 2. Supabase Setup
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Create a new Supabase project.
+2. In **Authentication -> Providers -> Email**, disable **Allow new users to sign up** (public admin/judge sign-up must remain disabled; participants do not log in).
+3. Run the ordered SQL migrations in `supabase/migrations/`:
+   - `supabase/migrations/0001_schema.sql`
+   - `supabase/migrations/0002_rls_and_views.sql`
+   - `supabase/migrations/0003_storage.sql`
+4. Run `supabase/seed.sql` to initialize the singleton `event_settings` row (`2026-12-03T18:00:00+05:30`).
+5. Optionally run `supabase/tests/rls_tests.sql` inside the Supabase SQL Editor to verify default-deny RLS and PII exclusion.
 
-## Learn More
+## 3. Creating the First Admin & Judges
 
-To learn more about Next.js, take a look at the following resources:
+1. In Supabase Dashboard -> **Authentication -> Users**, create your first admin user (email + password) and copy their UUID.
+2. Run in SQL Editor:
+   ```sql
+   INSERT INTO public.profiles (id, full_name, role)
+   VALUES ('<AUTH_USER_UUID>', 'IIC Event Admin', 'admin');
+   ```
+3. Once signed in at `/login`, admins can invite judges via `/api/admin/judges` or directly via Supabase Auth + `profiles` with `role = 'judge'`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 4. Environment Variables
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+See `.env.example`:
+- `NEXT_PUBLIC_SITE_URL`
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `NEXT_PUBLIC_TURNSTILE_SITE_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY` (server-only)
+- `TURNSTILE_SECRET_KEY` (server-only)
+- `CRON_SECRET` (server-only, protects `/api/cron/cleanup`)
+- `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` (optional; falls back to Postgres `rate_limits` table)
 
-## Deploy on Vercel
+## 5. Abandoned Upload Cleanup Cron
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Schedule a periodic `POST /api/cron/cleanup` with header `Authorization: Bearer <CRON_SECRET>` (for example via Vercel Cron) to purge incomplete drafts older than 2 hours.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 6. Official Brand Assets
+
+Replace `public/brand/ct-group-logo.svg` and `public/brand/iic-logo.svg` with the official CT Group and IIC logo files if needed; `src/components/BrandLogos.tsx` preserves aspect ratio and clear space automatically.
