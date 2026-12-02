@@ -478,7 +478,9 @@ test.describe("Green Spark 2026 — Hero, Countdown & Showcase Polish", () => {
         await page.evaluate(() => document.fonts.ready);
 
         await page.getByRole("tab", { name: /Water Pollution/i }).click();
-        const alertBox = page.getByRole("alert");
+        const alertBox = page
+          .getByRole("alert")
+          .filter({ hasText: /Unable to load archive right now\./i });
         await expect(alertBox).toBeVisible();
         await expect(alertBox).toContainText(/Unable to load archive right now\./i);
 

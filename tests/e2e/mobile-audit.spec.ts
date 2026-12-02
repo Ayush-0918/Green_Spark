@@ -276,13 +276,24 @@ test.describe("In-App Browser Banner & Deadline Closed States", () => {
   });
 
   test("Deadline closed state disables hero Submit CTA cleanly", async ({ page }) => {
-    await page.clock.install({ time: new Date("2026-12-03T18:05:00+05:30") });
+    const closedIso = "2026-12-03T18:05:00+05:30";
+    await page.route("**/api/time*", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          nowMs: new Date(closedIso).getTime(),
+          iso: closedIso,
+        }),
+      });
+    });
+    await page.clock.install({ time: new Date(closedIso) });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/", { waitUntil: "networkidle" });
 
     const closedBtn = page.getByRole("button", { name: /Submissions Closed/i });
     await expect(closedBtn).toBeVisible();
-    await expect(closedBtn).toBeDisabled();
+    await expect(closedBtn).toHaveAttribute("aria-disabled", "true");
   });
 });
 

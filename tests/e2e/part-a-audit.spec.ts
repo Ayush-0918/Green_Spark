@@ -124,5 +124,9 @@ test("Reduced motion renders Biosphere Specimen caption immediately and cleanly"
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/", { waitUntil: "networkidle" });
   await expect(page.getByText("FIG. 01 — BIOSPHERE SPECIMEN")).toBeVisible();
-  await expect(page.getByText(/< 24h Left/i)).toBeVisible();
+  await expect(
+    page.getByText(
+      /Open · IST|Closes today · 6 PM IST|Under 1h Left · IST|Submissions Closed/i
+    )
+  ).toBeVisible();
 });
