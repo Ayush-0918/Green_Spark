@@ -20,7 +20,8 @@ Open `http://localhost:3000`.
    - `supabase/migrations/0001_schema.sql`
    - `supabase/migrations/0002_rls_and_views.sql`
    - `supabase/migrations/0003_storage.sql`
-4. Run `supabase/seed.sql` to initialize the singleton `event_settings` row (`2026-12-03T18:00:00+05:30`).
+   - `supabase/migrations/0004_extend_deadline_midnight.sql`
+4. Run `supabase/seed.sql` to initialize the singleton `event_settings` row (`2026-12-04T00:00:00+05:30`).
 5. Optionally run `supabase/tests/rls_tests.sql` inside the Supabase SQL Editor to verify default-deny RLS and PII exclusion.
 
 ## 3. Creating the First Admin & Judges
@@ -38,17 +39,17 @@ Open `http://localhost:3000`.
 See `.env.example`:
 - `NEXT_PUBLIC_SITE_URL`
 - `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-- `NEXT_PUBLIC_TURNSTILE_SITE_KEY`
-- `SUPABASE_SERVICE_ROLE_KEY` (server-only)
-- `TURNSTILE_SECRET_KEY` (server-only)
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY`)
+- `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (optional)
+- `SUPABASE_SECRET_KEY` (server-only, or legacy `SUPABASE_SERVICE_ROLE_KEY`)
+- `TURNSTILE_SECRET_KEY` (server-only, optional)
 - `CRON_SECRET` (server-only, protects `/api/cron/cleanup`)
 - `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` (optional; falls back to Postgres `rate_limits` table)
 
 ## 5. Abandoned Upload Cleanup Cron
 
-Schedule a periodic `POST /api/cron/cleanup` with header `Authorization: Bearer <CRON_SECRET>` (for example via Vercel Cron) to purge incomplete drafts older than 2 hours.
+`vercel.json` schedules a daily `GET /api/cron/cleanup` job (Hobby & Pro compatible), and `POST /api/cron/cleanup` is also supported with `Authorization: Bearer <CRON_SECRET>` to purge incomplete drafts older than 2 hours.
 
 ## 6. Official Brand Assets
 
-Replace `public/brand/ct-group-logo.svg` and `public/brand/iic-logo.svg` with the official CT Group and IIC logo files if needed; `src/components/BrandLogos.tsx` preserves aspect ratio and clear space automatically.
+Official CT Group and IIC brand assets live in `public/brand/ct-group-logo.jpg` and `public/brand/iic-logo.png`, rendered with aspect-ratio lock and clear space via `src/components/BrandLogos.tsx`.
