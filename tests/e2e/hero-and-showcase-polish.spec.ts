@@ -103,12 +103,39 @@ test.describe("Green Spark 2026 — Hero, Countdown & Showcase Polish", () => {
       ).toBeVisible();
       await expect(page.getByText(/FIG\.\s*01/i)).toBeVisible();
 
+      // Verify all 3 official header logos render cleanly without distortion
+      const logoStats = await page.locator("header img").evaluateAll((imgs) =>
+        imgs.map((el) => {
+          const img = el as HTMLImageElement;
+          const rect = img.getBoundingClientRect();
+          const natRatio = img.naturalHeight ? img.naturalWidth / img.naturalHeight : 0;
+          const renRatio = rect.height ? rect.width / rect.height : 0;
+          return {
+            alt: img.alt,
+            naturalWidth: img.naturalWidth,
+            ratioDiff: Math.abs(natRatio - renRatio),
+          };
+        })
+      );
+      expect(logoStats.length).toBe(3);
+      for (const s of logoStats) {
+        expect(s.naturalWidth, `Logo loaded: ${s.alt}`).toBeGreaterThan(0);
+        expect(s.ratioDiff, `Undistorted aspect ratio: ${s.alt}`).toBeLessThan(0.08);
+      }
+
       const overflowPx = await page.evaluate(
         () =>
           document.documentElement.scrollWidth -
           document.documentElement.clientWidth
       );
       expect(overflowPx, `Horizontal overflow on ${vp.width}px`).toBeLessThanOrEqual(0);
+
+      if (vp.width === 320) {
+        await page.screenshot({
+          path: path.join(SCREENSHOT_DIR, "final-hero-320.png"),
+          fullPage: false,
+        });
+      }
 
       if (vp.width === 390) {
         await page.screenshot({

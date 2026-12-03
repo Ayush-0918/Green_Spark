@@ -10,6 +10,9 @@ export default function OpenGraphImage() {
   const ctLogoB64 = fs
     .readFileSync(path.join(process.cwd(), "public/brand/ct-group-logo.jpg"))
     .toString("base64");
+  const ctitLogoB64 = fs
+    .readFileSync(path.join(process.cwd(), "public/brand/ctit-logo.png"))
+    .toString("base64");
   const iicLogoB64 = fs
     .readFileSync(path.join(process.cwd(), "public/brand/iic-logo.png"))
     .toString("base64");
@@ -70,6 +73,21 @@ export default function OpenGraphImage() {
               src={`data:image/jpeg;base64,${ctLogoB64}`}
               alt="CT Group of Institutions"
               width={148}
+              height={96}
+              style={{ objectFit: "contain" }}
+            />
+            <div
+              style={{
+                width: "2px",
+                height: "72px",
+                backgroundColor: "#0A1F15",
+                opacity: 0.2,
+              }}
+            />
+            <img
+              src={`data:image/png;base64,${ctitLogoB64}`}
+              alt="CT Institute of Technology, Punjab"
+              width={108}
               height={96}
               style={{ objectFit: "contain" }}
             />
