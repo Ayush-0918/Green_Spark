@@ -151,6 +151,13 @@ test.describe("Green Spark 2026 — Hero, Countdown & Showcase Polish", () => {
         await specimen.screenshot({
           path: path.join(SCREENSHOT_DIR, "final-specimen-390.png"),
         });
+
+        const posterSection = page.locator("#pollution-day");
+        await posterSection.scrollIntoViewIfNeeded();
+        await page.waitForTimeout(300);
+        await posterSection.screenshot({
+          path: path.join(SCREENSHOT_DIR, "final-poster-card-390.png"),
+        });
       }
 
       if (vp.width === 1440) {
@@ -158,6 +165,28 @@ test.describe("Green Spark 2026 — Hero, Countdown & Showcase Polish", () => {
           path: path.join(SCREENSHOT_DIR, "final-hero-1440.png"),
           fullPage: false,
         });
+
+        const posterSection = page.locator("#pollution-day");
+        await posterSection.scrollIntoViewIfNeeded();
+        await expect(
+          posterSection.getByText(/National Pollution Control Day/i).first()
+        ).toBeVisible();
+        await expect(
+          posterSection.getByText(/FIG\. 02 — OFFICIAL CIRCULAR POSTER/i)
+        ).toBeVisible();
+        await page.waitForTimeout(300);
+        await posterSection.screenshot({
+          path: path.join(SCREENSHOT_DIR, "final-poster-card-1440.png"),
+        });
+
+        // Verify Enlarge Poster modal opens & Escape closes
+        await posterSection.getByRole("button", { name: /Enlarge Poster/i }).click();
+        const modal = page.getByRole("dialog", {
+          name: /Official Green Spark Ideathon Poster/i,
+        });
+        await expect(modal).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(modal).toHaveCount(0);
       }
 
       expect(pageErrors).toEqual([]);
@@ -220,25 +249,25 @@ test.describe("Green Spark 2026 — Hero, Countdown & Showcase Polish", () => {
     const cases = [
       {
         name: "more than 24h left",
-        iso: "2026-12-01T12:00:00+05:30",
+        iso: "2026-12-02T12:00:00+05:30",
         expectedBadge: /Open · IST/i,
         expectClosed: false,
       },
       {
-        name: "closes tonight (> 1h left on deadline date, still open past 6 PM)",
-        iso: "2026-12-03T18:30:00+05:30",
-        expectedBadge: /Closes tonight · 12 AM IST/i,
+        name: "closes tonight (> 1h left on Dec 4 deadline date)",
+        iso: "2026-12-04T18:30:00+05:30",
+        expectedBadge: /Closes tonight · 11:59 PM IST/i,
         expectClosed: false,
       },
       {
         name: "under 1h left",
-        iso: "2026-12-03T23:30:00+05:30",
+        iso: "2026-12-04T23:30:00+05:30",
         expectedBadge: /Under 1h Left · IST/i,
         expectClosed: false,
       },
       {
-        name: "after midnight deadline",
-        iso: "2026-12-04T00:05:00+05:30",
+        name: "after Dec 4 11:59 PM deadline",
+        iso: "2026-12-05T00:05:00+05:30",
         expectedBadge: /Submissions Closed/i,
         expectClosed: true,
       },
@@ -311,7 +340,7 @@ test.describe("Green Spark 2026 — Hero, Countdown & Showcase Polish", () => {
       });
       const page = await context.newPage();
       const { pageErrors, consoleErrors } = collectRuntimeErrors(page);
-      const serverIso = "2026-12-03T23:45:00+05:30";
+      const serverIso = "2026-12-04T23:45:00+05:30";
 
       await page.clock.install({ time: new Date("2020-01-01T00:00:00Z") });
       await page.route("**/api/time*", async (route) => {

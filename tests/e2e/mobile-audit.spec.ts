@@ -276,7 +276,7 @@ test.describe("In-App Browser Banner & Deadline Closed States", () => {
   });
 
   test("Deadline closed state disables hero Submit CTA cleanly", async ({ page }) => {
-    const closedIso = "2026-12-04T00:05:00+05:30";
+    const closedIso = "2026-12-05T00:05:00+05:30";
     await page.route("**/api/time*", async (route) => {
       await route.fulfill({
         status: 200,

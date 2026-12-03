@@ -7,14 +7,14 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 export default function OpenGraphImage() {
-  const ctLogoB64 = fs
-    .readFileSync(path.join(process.cwd(), "public/brand/ct-group-logo.jpg"))
-    .toString("base64");
   const ctitLogoB64 = fs
     .readFileSync(path.join(process.cwd(), "public/brand/ctit-logo.png"))
     .toString("base64");
+  const ct30LogoB64 = fs
+    .readFileSync(path.join(process.cwd(), "public/brand/ct-30-years.jpg"))
+    .toString("base64");
   const iicLogoB64 = fs
-    .readFileSync(path.join(process.cwd(), "public/brand/iic-logo.png"))
+    .readFileSync(path.join(process.cwd(), "public/brand/iic-logo-official.jpg"))
     .toString("base64");
   const campusB64 = fs
     .readFileSync(path.join(process.cwd(), "public/images/ct-campus-aerial.jpg"))
@@ -70,21 +70,6 @@ export default function OpenGraphImage() {
             }}
           >
             <img
-              src={`data:image/jpeg;base64,${ctLogoB64}`}
-              alt="CT Group of Institutions"
-              width={148}
-              height={96}
-              style={{ objectFit: "contain" }}
-            />
-            <div
-              style={{
-                width: "2px",
-                height: "72px",
-                backgroundColor: "#0A1F15",
-                opacity: 0.2,
-              }}
-            />
-            <img
               src={`data:image/png;base64,${ctitLogoB64}`}
               alt="CT Institute of Technology, Punjab"
               width={108}
@@ -100,9 +85,24 @@ export default function OpenGraphImage() {
               }}
             />
             <img
-              src={`data:image/png;base64,${iicLogoB64}`}
+              src={`data:image/jpeg;base64,${ct30LogoB64}`}
+              alt="CT Group 30+ Years — Trust That Stands"
+              width={192}
+              height={96}
+              style={{ objectFit: "contain" }}
+            />
+            <div
+              style={{
+                width: "2px",
+                height: "72px",
+                backgroundColor: "#0A1F15",
+                opacity: 0.2,
+              }}
+            />
+            <img
+              src={`data:image/jpeg;base64,${iicLogoB64}`}
               alt="Institution's Innovation Council"
-              width={96}
+              width={136}
               height={96}
               style={{ objectFit: "contain" }}
             />

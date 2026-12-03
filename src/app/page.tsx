@@ -11,6 +11,7 @@ import {
 } from "@/components/BotanicalArt";
 import { EditorialReveal } from "@/components/Motion";
 import { FocusCategoriesGrid } from "@/components/FocusCategoriesGrid";
+import { OfficialPosterSpotlight } from "@/components/OfficialPosterSpotlight";
 import { ParticipationTimeline } from "@/components/ParticipationTimeline";
 import { FaqAccordion, type FaqItem } from "@/components/FaqAccordion";
 import { DEV_SAMPLE_PROJECTS } from "@/services/mock";
@@ -41,9 +42,9 @@ const FAQ_ITEMS: FaqItem[] = [
   },
   {
     id: "rewards-judges",
-    question: "When will prize details and the judging panel be announced?",
+    question: "What rewards and recognition are offered?",
     answer:
-      "Rewards, recognition tiers, and the official judging panel are currently marked To be announced and will be published by the Institution's Innovation Council (IIC), CT Group of Institutions.",
+      "Winners and runners-up receive Winner Goodies, Special Recognition, and Certificates, alongside participation e-certificates for all valid entries from the Institution's Innovation Council (IIC), CT Institute of Technology. Panel member names will be announced shortly.",
   },
 ];
 
@@ -107,11 +108,11 @@ export default function HomePage() {
               </h1>
 
               <p className="max-w-[54ch] text-base sm:text-[17px] text-charcoal leading-relaxed">
-                Environmental ideathon by{" "}
+                National Pollution Control Day ideathon by{" "}
                 <strong className="font-semibold text-ink">
                   Institution&apos;s Innovation Council
                 </strong>{" "}
-                (IIC), CT Group, Shahpur — submit original ideas across ten tracks.
+                (IIC), CT Institute of Technology, Shahpur — submit original ideas across ten tracks.
               </p>
 
               <HeroActionsAndCountdown />
@@ -180,26 +181,26 @@ export default function HomePage() {
                 </div>
                 <div className="p-5 border-b sm:border-b-0 sm:border-r border-ink transition-transform duration-200 hover:-translate-y-0.5 hover:bg-paper">
                   <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-forest">
-                    <span>Event Date</span>
+                    <span>Submission Period</span>
                     <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                   </div>
                   <div className="mt-2 font-serif text-xl text-ink">
                     {EVENT_CONFIG.dates.eventDateDisplay}
                   </div>
                   <div className="mt-1 font-mono text-[11px] text-charcoal">
-                    12:00 AM (Midnight) IST deadline
+                    Closes 4 Dec, 11:59 PM IST
                   </div>
                 </div>
                 <div className="p-5 transition-transform duration-200 hover:-translate-y-0.5 hover:bg-paper">
                   <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-forest">
-                    <span>Host Campus</span>
+                    <span>Host Institution</span>
                     <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                   </div>
                   <div className="mt-2 font-serif text-xl text-ink">
                     Shahpur, Jalandhar
                   </div>
                   <div className="mt-1 font-mono text-[11px] text-charcoal">
-                    CT Group of Institutions
+                    CT Institute of Technology
                   </div>
                 </div>
               </div>
@@ -208,12 +209,15 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* 02 — NATIONAL POLLUTION CONTROL DAY & OFFICIAL POSTER */}
+      <OfficialPosterSpotlight />
+
       {/* FULL-BLEED CAMPUS AERIAL DUOTONE BAND with slow Ken Burns zoom */}
       <section className="relative border-b border-ink bg-forest text-paper overflow-hidden">
         <div className="absolute inset-0 overflow-hidden">
           <Image
             src="/images/ct-campus-aerial.jpg"
-            alt="Aerial view of CT Group of Institutions, Shahpur Campus, Jalandhar"
+            alt="Aerial view of CT Institute of Technology, Shahpur Campus, Jalandhar"
             fill
             sizes="100vw"
             className="object-cover opacity-35 grayscale contrast-125 animate-ken-burns"
@@ -232,28 +236,28 @@ export default function HomePage() {
                   <em className="italic font-normal text-lime">
                     Institution&apos;s Innovation Council
                   </em>{" "}
-                  at CT Group of Institutions.
+                  at CT Institute of Technology.
                 </h2>
               </div>
               <div className="lg:col-span-4 lg:text-right font-mono text-xs uppercase tracking-widest text-paper/85">
-                3 December 2026 · Individual Ideathon
+                {EVENT_CONFIG.dates.eventDateDisplay} · Individual Ideathon
               </div>
             </div>
             <div className="border-t border-lime/70 pt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-widest text-paper/80">
-              <span>FIG. 04 — CT GROUP OF INSTITUTIONS, SHAHPUR CAMPUS</span>
+              <span>FIG. 04 — CT INSTITUTE OF TECHNOLOGY · SHAHPUR CAMPUS</span>
               <span>AERIAL ARCHIVE PHOTOGRAPH</span>
             </div>
           </EditorialReveal>
         </div>
       </section>
 
-      {/* 02 — FOCUS CATEGORIES (Exact 12-col non-ragged bento + 2 inverted cards) */}
+      {/* 03 — FOCUS CATEGORIES (Exact 12-col non-ragged bento + 2 inverted cards) */}
       <section id="categories" className="scroll-mt-24 border-b border-ink bg-mint py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <EditorialReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-ink pb-6 mb-10">
             <div>
               <div className="font-mono text-xs uppercase tracking-widest text-forest">
-                02 — FOCUS CATEGORIES
+                03 — FOCUS CATEGORIES
               </div>
               <h2 className="mt-2 font-serif text-3xl sm:text-5xl tracking-tight text-forest">
                 Ten tracks of{" "}
@@ -269,13 +273,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 03 — HOW PARTICIPATION WORKS (Ruled numbered list with scroll-linked lime rail) */}
+      {/* 04 — HOW PARTICIPATION WORKS (Ruled numbered list with scroll-linked lime rail) */}
       <section id="workflow" className="scroll-mt-24 border-b border-ink bg-paper py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-4 space-y-5">
               <div className="font-mono text-xs uppercase tracking-widest text-forest">
-                03 — PARTICIPATION WORKFLOW
+                04 — PARTICIPATION WORKFLOW
               </div>
               <h2 className="font-serif text-3xl sm:text-4xl tracking-tight text-forest">
                 From field note to{" "}
@@ -295,13 +299,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 04 — JUDGING CRITERIA (Full-bleed dark forest/ink contrast band) */}
+      {/* 05 — JUDGING CRITERIA (Full-bleed dark forest/ink contrast band) */}
       <section id="criteria" className="scroll-mt-24 border-b border-ink bg-forest text-paper py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-paper/20 pb-8">
             <div>
               <div className="font-mono text-xs uppercase tracking-widest text-lime">
-                04 — JUDGING CRITERIA
+                05 — JUDGING CRITERIA
               </div>
               <h2 className="mt-2 font-serif text-3xl sm:text-5xl tracking-tight text-paper">
                 Evaluated on{" "}
@@ -376,13 +380,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 05 — REWARDS & RECOGNITION (Honest ruled table, no invented prizes) */}
+      {/* 06 — REWARDS & RECOGNITION */}
       <section id="rewards" className="scroll-mt-24 border-b border-ink bg-mint py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-5 space-y-3">
               <div className="font-mono text-xs uppercase tracking-widest text-forest">
-                05 — REWARDS &amp; RECOGNITION
+                06 — REWARDS &amp; RECOGNITION
               </div>
               <h2 className="font-serif text-3xl sm:text-4xl tracking-tight text-forest">
                 Official recognition{" "}
@@ -418,13 +422,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 06 — FEATURED INNOVATIONS */}
+      {/* 07 — FEATURED INNOVATIONS */}
       <section id="featured" className="scroll-mt-24 border-b border-ink bg-paper py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-ink pb-6 mb-10">
             <div>
               <div className="font-mono text-xs uppercase tracking-widest text-forest">
-                06 — FEATURED INNOVATIONS
+                07 — FEATURED INNOVATIONS
               </div>
               <h2 className="mt-2 font-serif text-3xl sm:text-4xl tracking-tight text-forest">
                 Public <em className="italic font-normal">showcase</em> preview.
@@ -517,17 +521,17 @@ export default function HomePage() {
                 ABOUT THE ORGANIZER
               </div>
               <h2 className="font-serif text-3xl sm:text-4xl tracking-tight text-forest">
-                CT Group of Institutions,{" "}
+                CT Institute of Technology,{" "}
                 <em className="italic font-normal">Shahpur Campus</em>
               </h2>
             </div>
             <div className="bg-white border border-ink p-2 shrink-0 self-start">
               <Image
-                src="/brand/ct-india-emblem.png"
-                alt="CT Group of Institutions India emblem"
-                width={84}
-                height={84}
-                className="h-20 w-20 object-contain"
+                src="/brand/ctit-logo.png"
+                alt="CT Institute of Technology (CTIT), Punjab official logo"
+                width={90}
+                height={80}
+                className="h-20 w-auto object-contain"
               />
             </div>
           </EditorialReveal>
@@ -537,14 +541,14 @@ export default function HomePage() {
               <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-ink">
                 <Image
                   src="/images/ct-campus-gate-day.jpg"
-                  alt="CT Group of Institutions main entrance gate"
+                  alt="CT Institute of Technology main entrance gate, Shahpur Campus"
                   fill
                   sizes="(max-width: 768px) 100vw, 58vw"
                   className="object-cover"
                 />
               </div>
               <figcaption className="px-4 py-2.5 font-mono text-[11px] uppercase tracking-wider text-charcoal">
-                Main Entrance — CT Group of Institutions, Shahpur Campus
+                Main Entrance — CT Institute of Technology, Shahpur Campus
               </figcaption>
             </figure>
 
@@ -553,7 +557,7 @@ export default function HomePage() {
                 <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-ink">
                   <Image
                     src="/images/ct-campus-building.jpg"
-                    alt="CT Group of Institutions academic block and green campus lawns"
+                    alt="CT Institute of Technology academic block and green campus lawns"
                     fill
                     sizes="(max-width: 768px) 100vw, 42vw"
                     className="object-cover"
@@ -568,7 +572,7 @@ export default function HomePage() {
                 <div className="relative aspect-[2/1] w-full overflow-hidden border-b border-ink">
                   <Image
                     src="/images/ct-campus-gate-entrance.jpg"
-                    alt="CT Group of Institutions Shahpur campus gateway"
+                    alt="CT Institute of Technology Shahpur campus gateway"
                     fill
                     sizes="(max-width: 768px) 100vw, 42vw"
                     className="object-cover"
@@ -583,12 +587,12 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 07 — FAQ */}
+      {/* 08 — FAQ */}
       <section id="faq" className="scroll-mt-24 bg-paper py-16 sm:py-24">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <div className="mb-10 space-y-2">
             <div className="font-mono text-xs uppercase tracking-widest text-forest">
-              07 — FREQUENTLY ASKED QUESTIONS
+              08 — FREQUENTLY ASKED QUESTIONS
             </div>
             <h2 className="font-serif text-3xl sm:text-4xl tracking-tight text-forest">
               Clarifications &amp;{" "}

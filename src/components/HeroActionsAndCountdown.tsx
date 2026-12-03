@@ -85,12 +85,12 @@ export function HeroActionsAndCountdown() {
 
         <dl className="xl:col-span-5 border border-ink bg-paper/90 p-3.5 sm:p-4 flex flex-col justify-between gap-2.5 font-mono text-[11px]">
           <div className="flex items-center justify-between gap-2 border-b border-ink/15 pb-1.5">
-            <dt className="uppercase tracking-widest text-charcoal">Event Date</dt>
+            <dt className="uppercase tracking-widest text-charcoal">Submission Period</dt>
             <dd className="font-semibold text-ink text-right">{EVENT_CONFIG.dates.eventDateDisplay}</dd>
           </div>
           <div className="flex items-center justify-between gap-2 border-b border-ink/15 pb-1.5">
             <dt className="uppercase tracking-widest text-charcoal">Host</dt>
-            <dd className="font-semibold text-ink text-right">Shahpur Campus</dd>
+            <dd className="font-semibold text-ink text-right">CTIT, Shahpur</dd>
           </div>
           <div className="flex items-center justify-between gap-2">
             <dt className="uppercase tracking-widest text-charcoal">Registration</dt>

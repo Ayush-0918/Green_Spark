@@ -258,7 +258,7 @@ export function Countdown({
         ) : isToday ? (
           <span className="inline-flex min-h-[24px] items-center justify-end gap-1.5 border border-ink bg-lime px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink">
             <span className="h-2 w-2 rounded-full bg-ink animate-pulse" aria-hidden="true" />
-            Closes tonight · 12 AM IST
+            Closes tonight · 11:59 PM IST
           </span>
         ) : (
           <span className="inline-flex min-h-[24px] items-center justify-end gap-1.5 border border-transparent py-0.5 font-mono text-[11px] uppercase tracking-wider text-forest font-semibold">
@@ -299,7 +299,7 @@ export function Countdown({
         }`}
       >
         {isToday
-          ? "Closes tonight at 12:00 AM IST"
+          ? "Closes tonight at 11:59 PM IST"
           : `Closes ${EVENT_CONFIG.dates.deadlineDisplay}`}
       </p>
     </div>

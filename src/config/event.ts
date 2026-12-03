@@ -4,15 +4,15 @@ export const EVENT_CONFIG = {
   type: "Environmental Innovation Ideathon",
   organizer: {
     council: "Institution's Innovation Council (IIC)",
-    institution: "CT Group of Institutions",
+    institution: "CT Institute of Technology",
     campus: "Shahpur Campus, Jalandhar",
-    full: "Institution's Innovation Council (IIC), CT Group of Institutions, Shahpur Campus, Jalandhar",
+    full: "Institution's Innovation Council (IIC), CT Institute of Technology, Shahpur Campus, Jalandhar",
   },
   dates: {
-    eventDateDisplay: "3 December 2026",
-    eventDateISO: "2026-12-03",
-    deadlineDisplay: "3 December 2026, 12:00 AM (Midnight) IST",
-    deadlineISO: "2026-12-04T00:00:00+05:30",
+    eventDateDisplay: "3–4 December 2026",
+    eventDateISO: "2026-12-04",
+    deadlineDisplay: "4 December 2026, 11:59 PM IST",
+    deadlineISO: "2026-12-04T23:59:59+05:30",
     timezone: "Asia/Kolkata",
   },
   participation: {
@@ -69,13 +69,13 @@ export const EVENT_CONFIG = {
     },
   ] as const,
   rewards: {
-    headline: "To be announced",
+    headline: "Winners Have Goodies & Certificates",
     details:
-      "Recognition for Winner, First Runner-up, Second Runner-up, and participation e-certificates. Specific prize details will be announced by the Institution's Innovation Council (IIC), CT Group of Institutions.",
+      "Special Recognition, Certificates, and Winner Goodies for top standings, plus official e-certificates for all participants from the Institution's Innovation Council (IIC), CT Institute of Technology.",
     tiers: [
-      { rank: "Winner", reward: "To be announced" },
-      { rank: "First Runner-up", reward: "To be announced" },
-      { rank: "Second Runner-up", reward: "To be announced" },
+      { rank: "Winner", reward: "Special Recognition, Certificate & Goodies" },
+      { rank: "First Runner-up", reward: "Special Recognition, Certificate & Goodies" },
+      { rank: "Second Runner-up", reward: "Special Recognition, Certificate & Goodies" },
     ],
   },
   limits: {

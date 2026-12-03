@@ -11,7 +11,7 @@ INSERT INTO public.event_settings (
   true,
   'GREEN SPARK 2026',
   true,
-  '2026-12-04T00:00:00+05:30',
+  '2026-12-04T23:59:59+05:30',
   false,
   true,
   false

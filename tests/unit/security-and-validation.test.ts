@@ -107,22 +107,22 @@ describe("Deadline, Duplicate Hash, Rate Limit, Bot & CSV Security", () => {
   });
 
   it("enforces Asia/Kolkata deadline and closed state server-side", () => {
-    const afterSixPmStillOpen = new Date("2026-12-03T18:05:00+05:30").getTime();
-    const before = new Date("2026-12-03T23:59:59+05:30").getTime();
-    const after = new Date("2026-12-04T00:00:01+05:30").getTime();
+    const dec3NightStillOpen = new Date("2026-12-03T23:59:59+05:30").getTime();
+    const before = new Date("2026-12-04T23:59:58+05:30").getTime();
+    const after = new Date("2026-12-05T00:00:01+05:30").getTime();
 
     expect(
       isSubmissionWindowOpen({
         submissionOpen: true,
-        deadlineISO: "2026-12-04T00:00:00+05:30",
-        nowMs: afterSixPmStillOpen,
+        deadlineISO: "2026-12-04T23:59:59+05:30",
+        nowMs: dec3NightStillOpen,
       }).open
     ).toBe(true);
 
     expect(
       isSubmissionWindowOpen({
         submissionOpen: true,
-        deadlineISO: "2026-12-04T00:00:00+05:30",
+        deadlineISO: "2026-12-04T23:59:59+05:30",
         nowMs: before,
       }).open
     ).toBe(true);
@@ -130,7 +130,7 @@ describe("Deadline, Duplicate Hash, Rate Limit, Bot & CSV Security", () => {
     expect(
       isSubmissionWindowOpen({
         submissionOpen: true,
-        deadlineISO: "2026-12-04T00:00:00+05:30",
+        deadlineISO: "2026-12-04T23:59:59+05:30",
         nowMs: after,
       }).open
     ).toBe(false);
@@ -138,7 +138,7 @@ describe("Deadline, Duplicate Hash, Rate Limit, Bot & CSV Security", () => {
     expect(
       isSubmissionWindowOpen({
         submissionOpen: false,
-        deadlineISO: "2026-12-04T00:00:00+05:30",
+        deadlineISO: "2026-12-04T23:59:59+05:30",
         nowMs: before,
       }).open
     ).toBe(false);

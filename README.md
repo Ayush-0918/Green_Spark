@@ -21,7 +21,8 @@ Open `http://localhost:3000`.
    - `supabase/migrations/0002_rls_and_views.sql`
    - `supabase/migrations/0003_storage.sql`
    - `supabase/migrations/0004_extend_deadline_midnight.sql`
-4. Run `supabase/seed.sql` to initialize the singleton `event_settings` row (`2026-12-04T00:00:00+05:30`).
+   - `supabase/migrations/0005_extend_deadline_dec4_1159pm.sql`
+4. Run `supabase/seed.sql` to initialize the singleton `event_settings` row (`2026-12-04T23:59:59+05:30`).
 5. Optionally run `supabase/tests/rls_tests.sql` inside the Supabase SQL Editor to verify default-deny RLS and PII exclusion.
 
 ## 3. Creating the First Admin & Judges
@@ -52,4 +53,4 @@ See `.env.example`:
 
 ## 6. Official Brand Assets
 
-Official CT Group and IIC brand assets live in `public/brand/ct-group-logo.jpg` and `public/brand/iic-logo.png`, rendered with aspect-ratio lock and clear space via `src/components/BrandLogos.tsx`.
+Official CT Institute of Technology (CTIT), CT Group 30+ Years, and IIC brand assets live in `public/brand/ctit-logo.png`, `public/brand/ct-30-years.jpg`, and `public/brand/iic-logo-official.jpg`, rendered with aspect-ratio lock and clear space via `src/components/BrandLogos.tsx`.

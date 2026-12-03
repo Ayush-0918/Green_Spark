@@ -126,7 +126,7 @@ test("Reduced motion renders Biosphere Specimen caption immediately and cleanly"
   await expect(page.getByText("FIG. 01 — BIOSPHERE SPECIMEN")).toBeVisible();
   await expect(
     page.getByText(
-      /Open · IST|Closes tonight · 12 AM IST|Under 1h Left · IST|Submissions Closed/i
+      /Open · IST|Closes tonight · 11:59 PM IST|Under 1h Left · IST|Submissions Closed/i
     )
   ).toBeVisible();
 });
