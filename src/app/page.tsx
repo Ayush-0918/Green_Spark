@@ -12,6 +12,7 @@ import {
 import { EditorialReveal } from "@/components/Motion";
 import { FocusCategoriesGrid } from "@/components/FocusCategoriesGrid";
 import { OfficialPosterSpotlight } from "@/components/OfficialPosterSpotlight";
+import { CtitEmblemReveal } from "@/components/ctit/CtitEmblemReveal";
 import { ParticipationTimeline } from "@/components/ParticipationTimeline";
 import { FaqAccordion, type FaqItem } from "@/components/FaqAccordion";
 import { DEV_SAMPLE_PROJECTS } from "@/services/mock";
@@ -143,6 +144,9 @@ export default function HomePage() {
           )}
         </div>
       </div>
+
+      {/* CINEMATIC 3D CTIT EMBLEM REVEAL (#ctit-reveal, dark #0B1F17 stage) */}
+      <CtitEmblemReveal />
 
       {/* 01 — THE CHALLENGE (Asymmetric editorial split) */}
       <section id="challenge" className="scroll-mt-24 border-b border-ink bg-paper py-16 sm:py-24">

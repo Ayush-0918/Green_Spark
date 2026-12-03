@@ -1,0 +1,188 @@
+/* Scoped styles for CTIT Emblem Reveal section (#ctit-reveal) & Navbar mini flame.
+   Every class is prefixed .ctit- and avoids mutating global page styles. */
+
+.ctit-reveal-root {
+  --ctit-stage-bg: #0b1f17;
+  --ctit-paper: var(--color-paper, #fcfcf5);
+  --ctit-lime: var(--color-lime, #c5e86c);
+  --ctit-forest: var(--color-forest, #123d2b);
+  --ctit-emerald: var(--color-emerald, #248a57);
+  --ctit-fire-lux: 1;
+  position: relative;
+  background-color: var(--ctit-stage-bg);
+  color: var(--ctit-paper);
+  overflow-x: clip;
+}
+
+/* Smooth dark-ticker (#0A1F15) into dark-forest stage (#0B1F17) blend */
+.ctit-edge-top {
+  position: relative;
+  z-index: 2;
+  height: 52px;
+  background: linear-gradient(
+    to bottom,
+    #0a1f15 0%,
+    rgba(11, 31, 23, 0.96) 55%,
+    var(--ctit-stage-bg) 100%
+  );
+  pointer-events: none;
+}
+
+.ctit-edge-bottom {
+  position: relative;
+  z-index: 2;
+  height: 76px;
+  background: linear-gradient(
+    to bottom,
+    var(--ctit-stage-bg) 0%,
+    rgba(11, 31, 23, 0.92) 18%,
+    rgba(252, 252, 245, 0.45) 66%,
+    var(--ctit-paper) 100%
+  );
+  pointer-events: none;
+}
+
+/* Pinned viewport stage */
+.ctit-stage-viewport {
+  position: relative;
+  width: 100%;
+  min-height: 540px;
+  background-color: var(--ctit-stage-bg);
+  background-image:
+    radial-gradient(
+      circle at 50% 42%,
+      rgba(238, 120, 48, 0.16) 0%,
+      rgba(36, 138, 87, 0.14) 36%,
+      rgba(11, 31, 23, 0.98) 76%
+    );
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+@media (min-width: 1024px) {
+  .ctit-stage-viewport {
+    height: 100svh;
+    min-height: 640px;
+  }
+}
+
+.ctit-perspective-shell {
+  perspective: 1200px;
+  perspective-origin: 50% 46%;
+}
+
+.ctit-preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.ctit-piece {
+  transform-style: preserve-3d;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.ctit-piece-animating {
+  will-change: transform, opacity;
+}
+
+/* Fire-reactive illumination on gold, ring & nib pieces */
+.ctit-fire-reactive-gold {
+  filter: drop-shadow(
+      0 0 10px rgba(255, 178, 56, calc(0.28 * var(--ctit-fire-lux, 1)))
+    )
+    brightness(calc(0.94 + 0.14 * var(--ctit-fire-lux, 1)));
+}
+
+/* Pre-baked warm ambient radial glow behind torch (no per-piece mobile blur) */
+.ctit-stage-flame-aura {
+  background: radial-gradient(
+    circle at 50% 34%,
+    rgba(255, 198, 72, 0.34) 0%,
+    rgba(238, 83, 55, 0.22) 28%,
+    rgba(11, 31, 23, 0) 64%
+  );
+  transform: scale(calc(0.96 + 0.06 * var(--ctit-fire-lux, 1)));
+  opacity: calc(0.68 + 0.28 * var(--ctit-fire-lux, 1));
+  transition: opacity 80ms linear;
+}
+
+.ctit-ember-glow-active {
+  filter: drop-shadow(0 0 12px rgba(255, 132, 42, 0.72));
+}
+
+/* Specular gold shimmer sweep every ~4s in idle/intact state */
+@keyframes ctit-gold-shimmer {
+  0% {
+    transform: translateX(-130%) skewX(-22deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.42;
+  }
+  42% {
+    transform: translateX(150%) skewX(-22deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(150%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.ctit-shimmer-band {
+  animation: ctit-gold-shimmer 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Subtle fallback animated SVG flame (when WebGL unsupported or reduced-motion) */
+@keyframes ctit-svg-flame-dance {
+  0%,
+  100% {
+    transform: scaleY(1) skewX(-1deg);
+  }
+  50% {
+    transform: scaleY(1.06) skewX(1.8deg);
+  }
+}
+
+.ctit-svg-flame-animated {
+  transform-box: fill-box;
+  transform-origin: 50% 92%;
+  animation: ctit-svg-flame-dance 1.35s ease-in-out infinite;
+}
+
+/* Tiny Navbar CTIT emblem subtle live torch flicker + hover burst */
+@keyframes ctit-nav-flame-flicker {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scaleY(0.96);
+  }
+  45% {
+    opacity: 0.95;
+    transform: scaleY(1.08);
+  }
+  75% {
+    opacity: 0.78;
+    transform: scaleY(1.01);
+  }
+}
+
+.ctit-nav-flame-overlay {
+  transform-origin: 50% 90%;
+  animation: ctit-nav-flame-flicker 1.9s ease-in-out infinite;
+}
+
+.ctit-nav-logo-wrap:hover .ctit-nav-flame-overlay {
+  animation-duration: 0.55s;
+  filter: drop-shadow(0 0 6px rgba(255, 166, 48, 0.85));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ctit-shimmer-band,
+  .ctit-svg-flame-animated,
+  .ctit-nav-flame-overlay {
+    animation: none !important;
+  }
+}

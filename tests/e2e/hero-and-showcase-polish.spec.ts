@@ -152,6 +152,19 @@ test.describe("Green Spark 2026 — Hero, Countdown & Showcase Polish", () => {
           path: path.join(SCREENSHOT_DIR, "final-specimen-390.png"),
         });
 
+        const ctitSection = page.locator("#ctit-reveal");
+        await ctitSection.scrollIntoViewIfNeeded();
+        await expect(
+          ctitSection.getByText(/CT INSTITUTE OF TECHNOLOGY · SHAHPUR/i)
+        ).toBeVisible();
+        const pieceCount390 = await ctitSection.locator(".ctit-piece").count();
+        expect(pieceCount390).toBeGreaterThan(50);
+        await page.waitForTimeout(4400);
+        await page.screenshot({
+          path: path.join(SCREENSHOT_DIR, "final-ctit-390.png"),
+          fullPage: false,
+        });
+
         const posterSection = page.locator("#pollution-day");
         await posterSection.scrollIntoViewIfNeeded();
         await page.waitForTimeout(300);
@@ -165,6 +178,44 @@ test.describe("Green Spark 2026 — Hero, Countdown & Showcase Polish", () => {
           path: path.join(SCREENSHOT_DIR, "final-hero-1440.png"),
           fullPage: false,
         });
+
+        const ctitSection = page.locator("#ctit-reveal");
+        await ctitSection.scrollIntoViewIfNeeded();
+        await expect(
+          ctitSection.getByText(/CT INSTITUTE OF TECHNOLOGY · SHAHPUR/i)
+        ).toBeVisible();
+        await expect(
+          ctitSection.getByText(/Ideas that ignite change\./i)
+        ).toBeVisible();
+        const ctitText = await ctitSection.innerText();
+        expect(ctitText).not.toMatch(/FIG\.|31°13/);
+        const pieceCount1440 = await ctitSection.locator(".ctit-piece").count();
+        expect(pieceCount1440).toBeGreaterThan(70);
+        // Trigger time-based Replay: verify 3D Shatter/Float state mid-flight and completed Ignite state
+        await ctitSection
+          .getByRole("button", { name: /Replay CTIT emblem animation/i })
+          .click();
+        await page.waitForTimeout(1450);
+        await page.screenshot({
+          path: path.join(SCREENSHOT_DIR, "final-ctit-shatter-1440.png"),
+          fullPage: false,
+        });
+        const shatterOverflow = await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth -
+            document.documentElement.clientWidth
+        );
+        expect(shatterOverflow).toBeLessThanOrEqual(0);
+
+        await page.waitForTimeout(3000);
+        await page.screenshot({
+          path: path.join(SCREENSHOT_DIR, "final-ctit-assembled-1440.png"),
+          fullPage: false,
+        });
+
+        // Skip button advances cleanly past pin into #challenge
+        await ctitSection.getByRole("button", { name: /Skip/i }).click();
+        await page.waitForTimeout(500);
 
         const posterSection = page.locator("#pollution-day");
         await posterSection.scrollIntoViewIfNeeded();

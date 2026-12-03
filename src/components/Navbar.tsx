@@ -9,6 +9,7 @@ import { EVENT_CONFIG } from "@/config/event";
 
 const NAV_LINKS = [
   { href: "/", label: "Overview" },
+  { href: "/#ctit-reveal", label: "Host" },
   { href: "/showcase", label: "Showcase" },
   { href: "/guidelines", label: "Guidelines" },
   { href: "/submit", label: "Submit Innovation" },
@@ -75,7 +76,7 @@ export function Navbar() {
         {/* Desktop navigation */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-1 lg:gap-2"
+          className="hidden lg:flex items-center gap-1 xl:gap-2"
         >
           {NAV_LINKS.map((item) => {
             const active =
@@ -112,7 +113,7 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Mobile menu button (48x48 touch target) */}
+        {/* Mobile/tablet menu button (48x48 touch target) */}
         <button
           ref={openBtnRef}
           type="button"
@@ -120,7 +121,7 @@ export function Navbar() {
           aria-expanded={mobileOpen}
           aria-controls="mobile-nav-sheet"
           aria-label="Open navigation menu"
-          className="md:hidden inline-flex min-h-[48px] min-w-[48px] shrink-0 items-center justify-center border border-ink bg-paper text-ink active:bg-lime"
+          className="lg:hidden inline-flex min-h-[48px] min-w-[48px] shrink-0 items-center justify-center border border-ink bg-paper text-ink active:bg-lime"
         >
           <Menu className="h-5 w-5" aria-hidden="true" />
         </button>
