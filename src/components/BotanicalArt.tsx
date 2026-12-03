@@ -12,7 +12,7 @@ import {
 import { useDevicePerformance } from "@/hooks/useDevicePerformance";
 import { EASE_EDITORIAL, useTabVisible } from "@/components/Motion";
 
-const CAPTION_TEXT = "FIG. 01 — BIOSPHERE SPECIMEN";
+const CAPTION_TEXT = "BIOSPHERE SPECIMEN";
 
 /**
  * Showpiece Hero "Biosphere Specimen":
@@ -602,7 +602,7 @@ export function HeroBotanicalGlobe() {
  */
 export function LeafVenationIllustration({
   className = "w-full max-w-[220px]",
-  caption = "FIG. 02 — VASCULAR VENATION",
+  caption = "VASCULAR VENATION",
 }: {
   className?: string;
   caption?: string | null;
@@ -657,7 +657,7 @@ export function LeafVenationIllustration({
  */
 export function RootSystemIllustration({
   className = "w-full max-w-[220px]",
-  caption = "FIG. 03 — SUBSTRATE ROOT NETWORK",
+  caption = "SUBSTRATE ROOT NETWORK",
 }: {
   className?: string;
   caption?: string | null;

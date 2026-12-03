@@ -83,7 +83,7 @@ function EmptyArchiveSpecimen({ reduced }: { reduced: boolean }) {
       </motion.svg>
 
       <figcaption className="mt-2 pt-1.5 border-t border-ink/20 font-mono text-[10px] uppercase tracking-widest text-charcoal text-center">
-        FIG. — AWAITING SPECIMENS
+        AWAITING SPECIMENS
       </figcaption>
     </figure>
   );

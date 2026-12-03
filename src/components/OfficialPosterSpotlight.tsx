@@ -69,7 +69,7 @@ export function OfficialPosterSpotlight() {
           {/* Left column: Framed Official Poster Specimen */}
           <div className="lg:col-span-5 bg-mint/75 border-b lg:border-b-0 lg:border-r border-ink p-4 sm:p-6 flex flex-col justify-between gap-4">
             <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-widest text-forest">
-              <span>FIG. 02 — OFFICIAL CIRCULAR POSTER</span>
+              <span>OFFICIAL CIRCULAR POSTER</span>
               <span className="border border-ink bg-lime px-2 py-0.5 font-semibold text-ink">
                 EXTENDED · 4 DEC
               </span>

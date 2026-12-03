@@ -101,7 +101,7 @@ test.describe("Green Spark 2026 — Hero, Countdown & Showcase Polish", () => {
       await expect(
         page.getByRole("link", { name: /Submit Your Innovation/i }).first()
       ).toBeVisible();
-      await expect(page.getByText(/FIG\.\s*01/i)).toBeVisible();
+      await expect(page.getByText(/BIOSPHERE SPECIMEN/i)).toBeVisible();
 
       // Verify all 3 official header logos render cleanly without distortion
       const logoStats = await page.locator("header img").evaluateAll((imgs) =>
@@ -144,7 +144,7 @@ test.describe("Green Spark 2026 — Hero, Countdown & Showcase Polish", () => {
         });
         const specimen = page
           .locator("figure")
-          .filter({ hasText: /FIG\.\s*01/i })
+          .filter({ hasText: /BIOSPHERE SPECIMEN/i })
           .first();
         await specimen.scrollIntoViewIfNeeded();
         await page.waitForTimeout(300);
@@ -172,7 +172,7 @@ test.describe("Green Spark 2026 — Hero, Countdown & Showcase Polish", () => {
           posterSection.getByText(/National Pollution Control Day/i).first()
         ).toBeVisible();
         await expect(
-          posterSection.getByText(/FIG\. 02 — OFFICIAL CIRCULAR POSTER/i)
+          posterSection.getByText(/OFFICIAL CIRCULAR POSTER/i)
         ).toBeVisible();
         await page.waitForTimeout(300);
         await posterSection.screenshot({
@@ -232,7 +232,7 @@ test.describe("Green Spark 2026 — Hero, Countdown & Showcase Polish", () => {
     await page.evaluate(() => document.fonts.ready);
 
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByText(/FIG\.\s*01/i)).toBeVisible();
+    await expect(page.getByText(/BIOSPHERE SPECIMEN/i)).toBeVisible();
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "final-hero-reduced-1440.png"),
       fullPage: false,
@@ -396,7 +396,7 @@ test.describe("Green Spark 2026 — Hero, Countdown & Showcase Polish", () => {
         await page.evaluate(() => document.fonts.ready);
 
         await expect(page.getByText(/The archive is/i)).toBeVisible();
-        await expect(page.getByText(/FIG\. — AWAITING SPECIMENS/i)).toBeVisible();
+        await expect(page.getByText(/AWAITING SPECIMENS/i)).toBeVisible();
         await expect(
           page.getByRole("button", { name: /Reset Filters/i })
         ).toHaveCount(0);

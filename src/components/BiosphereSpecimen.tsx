@@ -12,7 +12,7 @@ import {
 import { useDevicePerformance } from "@/hooks/useDevicePerformance";
 import { EASE_EDITORIAL, useTabVisible } from "@/components/Motion";
 
-const CAPTION_TEXT = "FIG. 01 — BIOSPHERE SPECIMEN";
+const CAPTION_TEXT = "BIOSPHERE SPECIMEN";
 
 interface SpecimenIds {
   glassFill: string;

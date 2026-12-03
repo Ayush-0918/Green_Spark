@@ -244,7 +244,7 @@ export default function HomePage() {
               </div>
             </div>
             <div className="border-t border-lime/70 pt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-widest text-paper/80">
-              <span>FIG. 04 — CT INSTITUTE OF TECHNOLOGY · SHAHPUR CAMPUS</span>
+              <span>CT INSTITUTE OF TECHNOLOGY · SHAHPUR CAMPUS</span>
               <span>AERIAL ARCHIVE PHOTOGRAPH</span>
             </div>
           </EditorialReveal>
