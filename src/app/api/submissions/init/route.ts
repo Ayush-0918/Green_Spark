@@ -273,11 +273,41 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // 7. Create draft submission with collision-retried code
+  // 7. Create or resume draft submission with collision-retried code
+  const resumedDraft = Boolean(existingIdem?.id);
   let submissionId = existingIdem?.id;
   let submissionCode = existingIdem?.submission_code;
 
-  if (!submissionId) {
+  if (submissionId) {
+    // Keep latest edited form fields synced on an uncompleted draft before retry
+    await admin
+      .from("submissions")
+      .update({
+        participant_name: submission.participantName,
+        email: submission.email.toLowerCase(),
+        phone: submission.phone ?? "",
+        institution: submission.institution,
+        department: submission.department,
+        course: submission.course,
+        academic_year: submission.academicYear,
+        roll_number: submission.rollNumber ?? "",
+        idea_title: submission.ideaTitle,
+        category: submission.category,
+        description: submission.description,
+        problem_statement: submission.problemStatement,
+        proposed_solution: submission.proposedSolution,
+        environmental_impact: submission.environmentalImpact,
+        prototype_status: submission.prototypeStatus,
+        project_url: submission.projectUrl || null,
+        originality_declaration: submission.originalityDeclaration,
+        institutional_evaluation_consent:
+          submission.institutionalEvaluationConsent,
+        public_showcase_consent: submission.publicShowcaseConsent,
+        duplicate_hash: duplicateHash,
+      })
+      .eq("id", submissionId)
+      .eq("upload_completed", false);
+  } else {
     for (let attempt = 0; attempt < 5; attempt++) {
       const candidate = generateSubmissionCode();
       const { data: inserted, error: insertErr } = await admin
@@ -326,7 +356,18 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // 8. Issue signed upload URLs for each file
+  // 8. Reuse matching draft file rows on retry so skipped uploads never orphan rows on finalize
+  const existingFilesRes = resumedDraft
+    ? await admin
+        .from("submission_files")
+        .select("id, original_filename, storage_path, file_type, file_size")
+        .eq("submission_id", submissionId)
+        .order("created_at", { ascending: true })
+    : { data: [] };
+
+  const availableExisting = [...(existingFilesRes.data ?? [])];
+  const matchedExistingIds = new Set<string>();
+
   const uploadTargets: Array<{
     clientId: string;
     fileId: string;
@@ -336,34 +377,61 @@ export async function POST(req: NextRequest) {
   }> = [];
 
   for (const f of files) {
-    const ext = sanitizeFilename(f.originalFilename).split(".").pop()?.toLowerCase() || "bin";
-    const storagePath = `submissions/${submissionId}/${crypto.randomUUID()}.${ext}`;
+    const cleanName = sanitizeFilename(f.originalFilename);
+    const matchIdx = availableExisting.findIndex(
+      (row) =>
+        !matchedExistingIds.has(row.id) &&
+        row.original_filename === cleanName &&
+        row.file_type === f.fileType &&
+        row.file_size === f.fileSize
+    );
 
-    const { data: fileRow, error: fileInsertErr } = await admin
-      .from("submission_files")
-      .insert({
-        submission_id: submissionId,
-        original_filename: sanitizeFilename(f.originalFilename),
-        storage_path: storagePath,
-        file_type: f.fileType,
-        mime_type: f.mimeType,
-        file_size: f.fileSize,
-        is_public: submission.publicShowcaseConsent,
-        upload_status: "pending",
-      })
-      .select("id")
-      .single();
+    let fileId: string;
+    let storagePath: string;
 
-    if (fileInsertErr || !fileRow) {
-      return NextResponse.json(
-        { error: "FILE_INIT_ERROR", message: "Failed to register upload metadata." },
-        { status: 500 }
-      );
+    if (matchIdx >= 0) {
+      const reused = availableExisting[matchIdx];
+      matchedExistingIds.add(reused.id);
+      fileId = reused.id;
+      storagePath = reused.storage_path;
+      await admin
+        .from("submission_files")
+        .update({
+          mime_type: f.mimeType,
+          is_public: submission.publicShowcaseConsent,
+        })
+        .eq("id", fileId);
+    } else {
+      const ext = cleanName.split(".").pop()?.toLowerCase() || "bin";
+      storagePath = `submissions/${submissionId}/${crypto.randomUUID()}.${ext}`;
+
+      const { data: fileRow, error: fileInsertErr } = await admin
+        .from("submission_files")
+        .insert({
+          submission_id: submissionId,
+          original_filename: cleanName,
+          storage_path: storagePath,
+          file_type: f.fileType,
+          mime_type: f.mimeType,
+          file_size: f.fileSize,
+          is_public: submission.publicShowcaseConsent,
+          upload_status: "pending",
+        })
+        .select("id")
+        .single();
+
+      if (fileInsertErr || !fileRow) {
+        return NextResponse.json(
+          { error: "FILE_INIT_ERROR", message: "Failed to register upload metadata." },
+          { status: 500 }
+        );
+      }
+      fileId = fileRow.id;
     }
 
     const { data: signed, error: signErr } = await admin.storage
       .from("submission-files")
-      .createSignedUploadUrl(storagePath);
+      .createSignedUploadUrl(storagePath, { upsert: true });
 
     if (signErr || !signed) {
       return NextResponse.json(
@@ -374,16 +442,35 @@ export async function POST(req: NextRequest) {
 
     uploadTargets.push({
       clientId: f.clientId,
-      fileId: fileRow.id,
+      fileId,
       storagePath,
       signedUrl: signed.signedUrl,
       token: signed.token,
     });
   }
 
+  // Clean up any stale draft file rows that are no longer attached on retry
+  if (resumedDraft && availableExisting.length > 0) {
+    const staleRows = availableExisting.filter((row) => !matchedExistingIds.has(row.id));
+    if (staleRows.length > 0) {
+      await admin
+        .from("submission_files")
+        .delete()
+        .in(
+          "id",
+          staleRows.map((r) => r.id)
+        );
+      await admin.storage
+        .from("submission-files")
+        .remove(staleRows.map((r) => r.storage_path))
+        .catch(() => {});
+    }
+  }
+
   return NextResponse.json({
     submissionId,
     submissionCode,
+    resumedDraft,
     uploadTargets,
   });
 }

@@ -10,7 +10,39 @@ import type {
   SubmissionService,
   SubmissionStatus,
 } from "./types";
+import { normalizeFileMimeType } from "@/lib/submission-helpers";
 import { mockShowcaseService } from "./mock";
+
+const MAX_RELAY_UPLOAD_BYTES = 4 * 1024 * 1024;
+const DEFAULT_UPLOAD_TIMEOUT_MS = 120_000;
+
+function extractXhrErrorDetail(xhr: XMLHttpRequest): string {
+  const raw = typeof xhr.responseText === "string" ? xhr.responseText.trim() : "";
+  if (!raw) return "";
+  try {
+    const parsed = JSON.parse(raw) as { message?: string; error?: string };
+    const text = parsed.message || parsed.error;
+    return text ? `: ${text.slice(0, 140)}` : "";
+  } catch {
+    return raw.length <= 140 ? `: ${raw}` : "";
+  }
+}
+
+function formatUploadFailureReason(codeOrDetail: string): string {
+  if (codeOrDetail === "TIMEOUT") {
+    return "Upload timed out on slow network.";
+  }
+  if (codeOrDetail === "NETWORK_ERROR") {
+    return "Network connection dropped or storage host unreachable from this network.";
+  }
+  if (codeOrDetail.startsWith("HTTP_413")) {
+    return "File exceeded the storage bucket size limit.";
+  }
+  if (codeOrDetail.startsWith("HTTP_415") || codeOrDetail.startsWith("HTTP_400")) {
+    return `Storage rejected the upload (${codeOrDetail}).`;
+  }
+  return `Upload error (${codeOrDetail}).`;
+}
 
 export function isLiveBackendConfigured(): boolean {
   return Boolean(
@@ -50,14 +82,28 @@ function uploadBlobWithXhr(
   file: File,
   onProgress: (pct: number) => void,
   registerXhr: (xhr: XMLHttpRequest) => void,
-  timeoutMs = 45_000
+  options: { timeoutMs?: number; useFormData?: boolean; contentType?: string } = {}
 ): Promise<void> {
+  const timeoutMs = options.timeoutMs ?? DEFAULT_UPLOAD_TIMEOUT_MS;
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     registerXhr(xhr);
     xhr.open("PUT", url, true);
     xhr.timeout = timeoutMs;
-    xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+
+    let body: XMLHttpRequestBodyInit;
+    if (options.useFormData) {
+      const fd = new FormData();
+      fd.append("cacheControl", "3600");
+      fd.append("", file);
+      body = fd;
+    } else {
+      xhr.setRequestHeader(
+        "Content-Type",
+        options.contentType || file.type || "application/octet-stream"
+      );
+      body = file;
+    }
 
     xhr.upload.onprogress = (ev) => {
       if (ev.lengthComputable && ev.total > 0) {
@@ -70,14 +116,37 @@ function uploadBlobWithXhr(
         onProgress(100);
         resolve();
       } else {
-        reject(new Error(`HTTP_${xhr.status}`));
+        reject(new Error(`HTTP_${xhr.status}${extractXhrErrorDetail(xhr)}`));
       }
     };
     xhr.onerror = () => reject(new Error("NETWORK_ERROR"));
     xhr.ontimeout = () => reject(new Error("TIMEOUT"));
     xhr.onabort = () => reject(new Error("ABORTED"));
-    xhr.send(file);
+    xhr.send(body);
   });
+}
+
+async function uploadViaServerRelay(params: {
+  submissionId: string;
+  fileId: string;
+  idempotencyKey: string;
+  file: File;
+}): Promise<void> {
+  const form = new FormData();
+  form.append("submissionId", params.submissionId);
+  form.append("fileId", params.fileId);
+  form.append("idempotencyKey", params.idempotencyKey);
+  form.append("file", params.file);
+
+  const resp = await fetchWithTimeout(
+    "/api/submissions/relay-upload",
+    { method: "POST", body: form },
+    DEFAULT_UPLOAD_TIMEOUT_MS
+  );
+  if (!resp.ok) {
+    const data = (await resp.json().catch(() => ({}))) as { message?: string };
+    throw new Error(data.message ? `HTTP_${resp.status}: ${data.message}` : `HTTP_${resp.status}`);
+  }
 }
 
 export const liveSubmissionService: SubmissionService = {
@@ -126,7 +195,7 @@ export const liveSubmissionService: SubmissionService = {
             clientId: f.id,
             originalFilename: f.file.name,
             fileType: f.kind,
-            mimeType: f.file.type || "application/octet-stream",
+            mimeType: normalizeFileMimeType(f.file.name, f.file.type),
             fileSize: f.file.size,
           })),
           idempotencyKey: meta.idempotencyKey,
@@ -143,6 +212,7 @@ export const liveSubmissionService: SubmissionService = {
         message?: string;
         uploadTargets?: Array<{
           clientId: string;
+          fileId?: string;
           signedUrl: string;
         }>;
       };
@@ -184,6 +254,7 @@ export const liveSubmissionService: SubmissionService = {
 
         meta.callbacks?.onFileProgress?.(local.id, 5, "uploading");
 
+        const contentType = normalizeFileMimeType(local.file.name, local.file.type);
         let uploadedOk = false;
         let lastErr = "UPLOAD_FAILED";
 
@@ -200,16 +271,65 @@ export const liveSubmissionService: SubmissionService = {
               (pct) => meta.callbacks?.onFileProgress?.(local.id, pct, "uploading"),
               (xhr) => {
                 activeXhr = xhr;
-              }
+              },
+              { contentType }
             );
             uploadedOk = true;
             break;
           } catch (err) {
             lastErr = err instanceof Error ? err.message : "UPLOAD_FAILED";
             if (lastErr === "ABORTED") break;
+
+            // Some storage proxies/CORS configs require Supabase FormData PUT instead of raw PUT
+            if (
+              !target.signedUrl.includes("__mock_storage_put__") &&
+              (lastErr.startsWith("HTTP_400") || lastErr.startsWith("HTTP_415"))
+            ) {
+              try {
+                await uploadBlobWithXhr(
+                  target.signedUrl,
+                  local.file,
+                  (pct) => meta.callbacks?.onFileProgress?.(local.id, pct, "uploading"),
+                  (xhr) => {
+                    activeXhr = xhr;
+                  },
+                  { useFormData: true }
+                );
+                uploadedOk = true;
+                break;
+              } catch (fdErr) {
+                lastErr = fdErr instanceof Error ? fdErr.message : lastErr;
+              }
+            }
+
             if (attempt < 2) {
               await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
             }
+          }
+        }
+
+        // Carrier/DNS fallback via same-origin relay for files <= 4 MB when direct storage PUT drops
+        if (
+          !uploadedOk &&
+          !cancelled &&
+          (lastErr === "NETWORK_ERROR" || lastErr === "TIMEOUT") &&
+          local.file.size <= MAX_RELAY_UPLOAD_BYTES &&
+          !target.signedUrl.includes("__mock_storage_put__") &&
+          initData.submissionId &&
+          target.fileId
+        ) {
+          try {
+            meta.callbacks?.onFileProgress?.(local.id, 65, "uploading");
+            await uploadViaServerRelay({
+              submissionId: initData.submissionId,
+              fileId: target.fileId,
+              idempotencyKey: meta.idempotencyKey,
+              file: local.file,
+            });
+            meta.callbacks?.onFileProgress?.(local.id, 100, "uploaded");
+            uploadedOk = true;
+          } catch (relayErr) {
+            lastErr = relayErr instanceof Error ? relayErr.message : lastErr;
           }
         }
 
@@ -229,7 +349,7 @@ export const liveSubmissionService: SubmissionService = {
           return {
             ok: false,
             mode: "live",
-            message: `Upload interrupted for "${local.file.name}". Your form data and completed files are preserved — tap Retry to resume.`,
+            message: `Upload interrupted for "${local.file.name}" (${formatUploadFailureReason(lastErr)}). Your form data and completed files are preserved — tap Retry to resume.`,
           };
         }
 

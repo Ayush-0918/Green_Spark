@@ -47,3 +47,31 @@ export function isSubmissionWindowOpen(params: {
   }
   return { open: true };
 }
+
+/**
+ * Normalizes missing or legacy mobile/browser MIME strings for supported file extensions.
+ */
+export function normalizeFileMimeType(filename: string, rawMime: string): string {
+  const mime = rawMime.trim().toLowerCase();
+  const ext = filename.trim().toLowerCase().split(".").pop() ?? "";
+
+  if (ext === "pdf" && (!mime || mime === "application/octet-stream" || mime.includes("pdf"))) {
+    return "application/pdf";
+  }
+  if (ext === "ppt" && (!mime || mime === "application/octet-stream" || mime.includes("powerpoint"))) {
+    return "application/vnd.ms-powerpoint";
+  }
+  if (ext === "pptx" && (!mime || mime === "application/octet-stream")) {
+    return "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+  }
+  if ((ext === "jpg" || ext === "jpeg") && (!mime || mime === "application/octet-stream" || mime === "image/jpg")) {
+    return "image/jpeg";
+  }
+  if (ext === "png" && (!mime || mime === "application/octet-stream")) {
+    return "image/png";
+  }
+  if (ext === "webp" && (!mime || mime === "application/octet-stream")) {
+    return "image/webp";
+  }
+  return rawMime.trim() || "application/octet-stream";
+}

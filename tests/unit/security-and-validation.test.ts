@@ -11,6 +11,7 @@ import { checkRateLimit, resetMemoryRateLimits } from "../../src/lib/security/ra
 import {
   computeDuplicateHash,
   isSubmissionWindowOpen,
+  normalizeFileMimeType,
 } from "../../src/lib/submission-helpers";
 import { verifyBotProtection } from "../../src/lib/security/turnstile";
 import { computeLeaderboard } from "../../src/lib/leaderboard";
@@ -99,6 +100,19 @@ describe("File Upload Magic-Byte & Extension Security", () => {
     expect(hasSuspiciousExtension("report.pdf.exe")).toBe(true);
     expect(hasSuspiciousExtension("shell.sh")).toBe(true);
     expect(hasSuspiciousExtension("vector.svg")).toBe(true);
+  });
+
+  it("normalizes empty or legacy mobile MIME strings for supported documents and images", () => {
+    expect(normalizeFileMimeType("Idea 3 - SmartSeg (Waste Management)_copy.pdf", "")).toBe(
+      "application/pdf"
+    );
+    expect(normalizeFileMimeType("brief.pdf", "application/x-pdf")).toBe("application/pdf");
+    expect(normalizeFileMimeType("deck.pptx", "application/octet-stream")).toBe(
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+    );
+    expect(normalizeFileMimeType("deck.ppt", "")).toBe("application/vnd.ms-powerpoint");
+    expect(normalizeFileMimeType("photo.jpg", "image/jpg")).toBe("image/jpeg");
+    expect(normalizeFileMimeType("diagram.png", "")).toBe("image/png");
   });
 });
 

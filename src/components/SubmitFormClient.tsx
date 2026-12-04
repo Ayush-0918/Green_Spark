@@ -19,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { EVENT_CONFIG } from "@/config/event";
+import { normalizeFileMimeType } from "@/lib/submission-helpers";
 import { BrandLogos } from "@/components/BrandLogos";
 import { prepareImageForUpload } from "@/lib/mobile-image";
 import {
@@ -298,6 +299,29 @@ export function SubmitFormClient() {
           if (processedFile.size > EVENT_CONFIG.limits.pptMaxBytes) {
             setFileError(`"${processedFile.name}" exceeds the 15 MB presentation limit.`);
             continue;
+          }
+        }
+
+        // Normalize MIME and materialize document bytes into memory so mobile content URIs
+        // (e.g. Android PDFs picked from WhatsApp/Downloads) never go stale before Step 4 submit.
+        if (kind !== "image") {
+          const normalizedMime = normalizeFileMimeType(
+            processedFile.name,
+            processedFile.type
+          );
+          try {
+            const buffer = await processedFile.arrayBuffer();
+            processedFile = new File([buffer], processedFile.name, {
+              type: normalizedMime,
+              lastModified: processedFile.lastModified || Date.now(),
+            });
+          } catch {
+            if (processedFile.type !== normalizedMime) {
+              processedFile = new File([processedFile], processedFile.name, {
+                type: normalizedMime,
+                lastModified: processedFile.lastModified || Date.now(),
+              });
+            }
           }
         }
 
