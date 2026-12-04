@@ -10,6 +10,7 @@ import { escapeCsvCell, buildCsv } from "../../src/lib/security/csv";
 import { checkRateLimit, resetMemoryRateLimits } from "../../src/lib/security/rate-limit";
 import {
   computeDuplicateHash,
+  detectDuplicateIdea,
   isSubmissionWindowOpen,
   normalizeFileMimeType,
 } from "../../src/lib/submission-helpers";
@@ -189,13 +190,77 @@ describe("Deadline, Duplicate Hash, Rate Limit, Bot & CSV Security", () => {
     expect(rRaised.allowed).toBe(true);
   });
 
+  it("blocks duplicate submission of the same idea while allowing different ideas from the same email, phone, and IP", () => {
+    const existing = {
+      email: "innovator@ctit.edu.in",
+      phone: "+91 98765-43210",
+      ideaTitle: "SmartSeg Waste Management",
+      description:
+        "Optical sensor sorting bin that separates wet and dry plastic waste automatically at campus hostels.",
+      proposedSolution:
+        "Camera plus microcontroller servo flap splits wet biodegradable waste from dry recyclables cleanly.",
+    };
+
+    // Same email, same phone, DIFFERENT idea -> ALLOWED
+    expect(
+      detectDuplicateIdea(
+        {
+          email: "innovator@ctit.edu.in",
+          phone: "9876543210",
+          ideaTitle: "Solar Greywater Filter",
+          description:
+            "Solar-powered multi-stage biochar and gravel filter for hostel greywater reuse in gardens.",
+          proposedSolution:
+            "Gravity sand and activated biochar layers filter soapy water for safe campus landscaping irrigation.",
+        },
+        existing
+      ).duplicate
+    ).toBe(false);
+
+    // Same email + same title -> REJECTED
+    expect(
+      detectDuplicateIdea(
+        {
+          ...existing,
+          phone: "9000000001",
+        },
+        existing
+      ).duplicate
+    ).toBe(true);
+
+    // Different email + same phone number (country code normalized) + same title -> REJECTED
+    expect(
+      detectDuplicateIdea(
+        {
+          ...existing,
+          email: "other@ctit.edu.in",
+          phone: "9876543210",
+        },
+        existing
+      ).duplicate
+    ).toBe(true);
+
+    // Different email + different phone + identical idea summary & solution -> REJECTED
+    expect(
+      detectDuplicateIdea(
+        {
+          ...existing,
+          email: "third@example.com",
+          phone: "9111122222",
+          ideaTitle: "SmartSeg Bin v2",
+        },
+        existing
+      ).duplicate
+    ).toBe(true);
+  });
+
   it("allows campus/shared-IP multi-submission bursts under configured event limits", async () => {
-    expect(EVENT_CONFIG.limits.ipRateLimitPerHour).toBeGreaterThanOrEqual(50);
-    expect(EVENT_CONFIG.limits.emailRateLimitPerHour).toBeGreaterThanOrEqual(15);
-    expect(EVENT_CONFIG.limits.maxSubmissionsPerEmail).toBeGreaterThanOrEqual(5);
+    expect(EVENT_CONFIG.limits.ipRateLimitPerHour).toBeGreaterThanOrEqual(1000);
+    expect(EVENT_CONFIG.limits.emailRateLimitPerHour).toBeGreaterThanOrEqual(500);
+    expect(EVENT_CONFIG.limits.maxSubmissionsPerEmail).toBeNull();
 
     const sharedIpKey = `sub:ip:${EVENT_CONFIG.limits.rateLimitKeyVersion}:shared-campus`;
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 25; i++) {
       const res = await checkRateLimit(
         sharedIpKey,
         EVENT_CONFIG.limits.ipRateLimitPerHour,

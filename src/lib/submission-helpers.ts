@@ -15,15 +15,97 @@ export function generateSubmissionCode(): string {
 }
 
 /**
+ * Normalizes text for duplicate-idea comparison (case-insensitive, collapsed whitespace).
+ */
+export function normalizeComparableText(value: string): string {
+  return value.trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+/**
+ * Normalizes a phone number to comparable digits (last 10 digits when country code is included).
+ */
+export function normalizePhoneDigits(phone: string): string {
+  const digits = phone.replace(/\D/g, "");
+  return digits.length > 10 ? digits.slice(-10) : digits;
+}
+
+/**
  * Computes normalized duplicate hash of lower-cased email + normalized title.
  */
 export function computeDuplicateHash(email: string, title: string): string {
-  const normEmail = email.trim().toLowerCase();
-  const normTitle = title.trim().toLowerCase().replace(/\s+/g, " ");
+  const normEmail = normalizeComparableText(email);
+  const normTitle = normalizeComparableText(title);
   return crypto
     .createHash("sha256")
     .update(`${normEmail}::${normTitle}`)
     .digest("hex");
+}
+
+export interface ComparableSubmissionFields {
+  email: string;
+  phone?: string;
+  ideaTitle: string;
+  description: string;
+  proposedSolution: string;
+}
+
+/**
+ * Returns whether an incoming submission is a duplicate of an already-completed idea.
+ * Different ideas from the same email, phone number, or IP are permitted.
+ */
+export function detectDuplicateIdea(
+  incoming: ComparableSubmissionFields,
+  existing: ComparableSubmissionFields
+): { duplicate: boolean; message?: string } {
+  const inTitle = normalizeComparableText(incoming.ideaTitle);
+  const exTitle = normalizeComparableText(existing.ideaTitle);
+  const inEmail = normalizeComparableText(incoming.email);
+  const exEmail = normalizeComparableText(existing.email);
+  const inDesc = normalizeComparableText(incoming.description);
+  const exDesc = normalizeComparableText(existing.description);
+  const inSol = normalizeComparableText(incoming.proposedSolution);
+  const exSol = normalizeComparableText(existing.proposedSolution);
+
+  if (inTitle && inTitle === exTitle) {
+    if (inEmail && inEmail === exEmail) {
+      return {
+        duplicate: true,
+        message: "This idea has already been submitted with this email address.",
+      };
+    }
+
+    const inPhone = normalizePhoneDigits(incoming.phone ?? "");
+    const exPhone = normalizePhoneDigits(existing.phone ?? "");
+    if (inPhone.length >= 7 && inPhone === exPhone) {
+      return {
+        duplicate: true,
+        message: "This idea has already been submitted with this phone number.",
+      };
+    }
+
+    if ((inDesc && inDesc === exDesc) || (inSol && inSol === exSol)) {
+      return {
+        duplicate: true,
+        message:
+          "This same idea has already been submitted. Please submit a different innovation.",
+      };
+    }
+  }
+
+  if (
+    inDesc.length >= 30 &&
+    inSol.length >= 20 &&
+    inDesc === exDesc &&
+    inSol === exSol
+  ) {
+    return {
+      duplicate: true,
+      message:
+        "An innovation with the same summary and proposed solution has already been submitted.",
+    };
+  }
+
+  return { duplicate: false };
 }
 
 /**

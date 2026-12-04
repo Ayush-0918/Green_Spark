@@ -12,6 +12,7 @@ import {
 } from "@/lib/security/magic-bytes";
 import {
   computeDuplicateHash,
+  detectDuplicateIdea,
   generateSubmissionCode,
   isSubmissionWindowOpen,
 } from "@/lib/submission-helpers";
@@ -47,12 +48,16 @@ function extractClientIp(req: NextRequest): string {
   const candidates = [
     req.headers.get("x-vercel-forwarded-for"),
     req.headers.get("cf-connecting-ip"),
+    req.headers.get("true-client-ip"),
+    req.headers.get("x-client-ip"),
     req.headers.get("x-forwarded-for"),
     req.headers.get("x-real-ip"),
   ];
   for (const raw of candidates) {
-    const first = raw?.split(",")[0]?.trim();
-    if (first) return first;
+    const first = raw?.split(",")[0]?.trim().replace(/^::ffff:/i, "");
+    if (first && first.toLowerCase() !== "unknown") {
+      return first;
+    }
   }
   return "unknown";
 }
@@ -238,7 +243,8 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  // 6. Duplicate hash & per-email cap
+  // 6. Reject only if the SAME idea is submitted again; different ideas from the
+  // same phone number, email, or IP are allowed.
   const duplicateHash = computeDuplicateHash(submission.email, submission.ideaTitle);
   const { data: dupRow } = await admin
     .from("submissions")
@@ -251,26 +257,65 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         error: "DUPLICATE_SUBMISSION",
-        message: "A submission with this email and title has already been registered.",
+        message: "This idea has already been submitted with this email address.",
       },
       { status: 409 }
     );
   }
 
-  const { count: emailCount } = await admin
+  const { data: existingIdeas } = await admin
     .from("submissions")
-    .select("id", { count: "exact", head: true })
+    .select("email, phone, idea_title, description, proposed_solution")
     .eq("upload_completed", true)
-    .ilike("email", submission.email.trim());
+    .order("created_at", { ascending: false })
+    .limit(1000);
 
-  if ((emailCount ?? 0) >= EVENT_CONFIG.limits.maxSubmissionsPerEmail) {
-    return NextResponse.json(
+  for (const row of existingIdeas ?? []) {
+    const dupCheck = detectDuplicateIdea(
       {
-        error: "EMAIL_CAP_REACHED",
-        message: `Maximum ${EVENT_CONFIG.limits.maxSubmissionsPerEmail} submissions per email reached.`,
+        email: submission.email,
+        phone: submission.phone ?? "",
+        ideaTitle: submission.ideaTitle,
+        description: submission.description,
+        proposedSolution: submission.proposedSolution,
       },
-      { status: 429 }
+      {
+        email: row.email,
+        phone: row.phone,
+        ideaTitle: row.idea_title,
+        description: row.description,
+        proposedSolution: row.proposed_solution,
+      }
     );
+    if (dupCheck.duplicate) {
+      return NextResponse.json(
+        {
+          error: "DUPLICATE_SUBMISSION",
+          message:
+            dupCheck.message ||
+            "This same idea has already been submitted. Please submit a different innovation.",
+        },
+        { status: 409 }
+      );
+    }
+  }
+
+  if (EVENT_CONFIG.limits.maxSubmissionsPerEmail !== null) {
+    const { count: emailCount } = await admin
+      .from("submissions")
+      .select("id", { count: "exact", head: true })
+      .eq("upload_completed", true)
+      .ilike("email", submission.email.trim());
+
+    if ((emailCount ?? 0) >= EVENT_CONFIG.limits.maxSubmissionsPerEmail) {
+      return NextResponse.json(
+        {
+          error: "EMAIL_CAP_REACHED",
+          message: `Maximum ${EVENT_CONFIG.limits.maxSubmissionsPerEmail} submissions per email reached.`,
+        },
+        { status: 429 }
+      );
+    }
   }
 
   // 7. Create or resume draft submission with collision-retried code
