@@ -14,6 +14,7 @@ import {
 } from "../../src/lib/submission-helpers";
 import { verifyBotProtection } from "../../src/lib/security/turnstile";
 import { computeLeaderboard } from "../../src/lib/leaderboard";
+import { EVENT_CONFIG } from "../../src/config/event";
 
 describe("Validation & Word Limit", () => {
   it("enforces 100-word limit on description", () => {
@@ -150,11 +151,44 @@ describe("Deadline, Duplicate Hash, Rate Limit, Bot & CSV Security", () => {
     expect(h1).toBe(h2);
   });
 
-  it("triggers rate limit after exceeding threshold", async () => {
+  it("triggers rate limit after exceeding threshold without breaking reset window", async () => {
     const key = "test:ip:1.2.3.4";
-    expect((await checkRateLimit(key, 2, 60)).allowed).toBe(true);
-    expect((await checkRateLimit(key, 2, 60)).allowed).toBe(true);
-    expect((await checkRateLimit(key, 2, 60)).allowed).toBe(false);
+    const r1 = await checkRateLimit(key, 2, 60);
+    expect(r1.allowed).toBe(true);
+    expect(r1.remaining).toBe(1);
+
+    const r2 = await checkRateLimit(key, 2, 60);
+    expect(r2.allowed).toBe(true);
+    expect(r2.remaining).toBe(0);
+
+    const r3 = await checkRateLimit(key, 2, 60);
+    expect(r3.allowed).toBe(false);
+    expect(r3.remaining).toBe(0);
+
+    // Repeated blocked attempts must remain denied with a higher limit check still clean
+    const r4 = await checkRateLimit(key, 2, 60);
+    expect(r4.allowed).toBe(false);
+    expect(r4.resetAt).toBe(r3.resetAt);
+
+    // Configuring a raised limit (e.g., 10 -> 100) recovers cleanly when blocked requests stopped inflating
+    const rRaised = await checkRateLimit(key, 3, 60);
+    expect(rRaised.allowed).toBe(true);
+  });
+
+  it("allows campus/shared-IP multi-submission bursts under configured event limits", async () => {
+    expect(EVENT_CONFIG.limits.ipRateLimitPerHour).toBeGreaterThanOrEqual(50);
+    expect(EVENT_CONFIG.limits.emailRateLimitPerHour).toBeGreaterThanOrEqual(15);
+    expect(EVENT_CONFIG.limits.maxSubmissionsPerEmail).toBeGreaterThanOrEqual(5);
+
+    const sharedIpKey = `sub:ip:${EVENT_CONFIG.limits.rateLimitKeyVersion}:shared-campus`;
+    for (let i = 0; i < 12; i++) {
+      const res = await checkRateLimit(
+        sharedIpKey,
+        EVENT_CONFIG.limits.ipRateLimitPerHour,
+        EVENT_CONFIG.limits.rateLimitWindowSeconds
+      );
+      expect(res.allowed).toBe(true);
+    }
   });
 
   it("rejects honeypot and too-fast bot submissions", async () => {

@@ -42,6 +42,36 @@ const ALLOWED_MIMES: Record<"image" | "pdf" | "ppt", Set<string>> = {
   ]),
 };
 
+/** Resolve the best available client IP header on Vercel / reverse proxies. */
+function extractClientIp(req: NextRequest): string {
+  const candidates = [
+    req.headers.get("x-vercel-forwarded-for"),
+    req.headers.get("cf-connecting-ip"),
+    req.headers.get("x-forwarded-for"),
+    req.headers.get("x-real-ip"),
+  ];
+  for (const raw of candidates) {
+    const first = raw?.split(",")[0]?.trim();
+    if (first) return first;
+  }
+  return "unknown";
+}
+
+function buildRateLimitResponse(subjectLabel: string, resetAt: number) {
+  const retryAfterSec = Math.max(1, Math.ceil((resetAt - Date.now()) / 1000));
+  const retryMinutes = Math.max(1, Math.ceil(retryAfterSec / 60));
+  return NextResponse.json(
+    {
+      error: "RATE_LIMITED",
+      message: `Too many submission attempts ${subjectLabel}. Please wait about ${retryMinutes} minute${retryMinutes === 1 ? "" : "s"} and try again.`,
+    },
+    {
+      status: 429,
+      headers: { "Retry-After": String(retryAfterSec) },
+    }
+  );
+}
+
 export async function POST(req: NextRequest) {
   const admin = getSupabaseAdmin({ optional: true });
   if (!admin) {
@@ -77,8 +107,7 @@ export async function POST(req: NextRequest) {
     parsed.data;
 
   // 1. Bot protection
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = extractClientIp(req);
   const bot = await verifyBotProtection({
     turnstileToken,
     honeypot,
@@ -93,23 +122,27 @@ export async function POST(req: NextRequest) {
   }
 
   // 2. Rate limiting (IP & Email)
-  const ipRate = await checkRateLimit(`sub:ip:${ip}`, 10, 3600);
+  const {
+    rateLimitKeyVersion,
+    ipRateLimitPerHour,
+    emailRateLimitPerHour,
+    rateLimitWindowSeconds,
+  } = EVENT_CONFIG.limits;
+  const ipRate = await checkRateLimit(
+    `sub:ip:${rateLimitKeyVersion}:${ip}`,
+    ipRateLimitPerHour,
+    rateLimitWindowSeconds
+  );
   if (!ipRate.allowed) {
-    return NextResponse.json(
-      { error: "RATE_LIMITED", message: "Too many submission attempts from this IP." },
-      { status: 429 }
-    );
+    return buildRateLimitResponse("from this IP", ipRate.resetAt);
   }
   const emailRate = await checkRateLimit(
-    `sub:email:${submission.email.toLowerCase()}`,
-    5,
-    3600
+    `sub:email:${rateLimitKeyVersion}:${submission.email.toLowerCase()}`,
+    emailRateLimitPerHour,
+    rateLimitWindowSeconds
   );
   if (!emailRate.allowed) {
-    return NextResponse.json(
-      { error: "RATE_LIMITED", message: "Too many attempts for this email address." },
-      { status: 429 }
-    );
+    return buildRateLimitResponse("for this email address", emailRate.resetAt);
   }
 
   // 3. Server-side deadline & open state check

@@ -32,15 +32,29 @@ export async function checkRateLimit(
       body: JSON.stringify([
         ["INCR", key],
         ["EXPIRE", key, String(windowSeconds), "NX"],
+        ["TTL", key],
       ]),
     });
     if (res.ok) {
       const data = (await res.json()) as Array<{ result: number }>;
       const count = Number(data?.[0]?.result ?? 1);
+      const rawTtl = Number(data?.[2]?.result ?? windowSeconds);
+      if (rawTtl < 0) {
+        // Recover from a previously persisted key with no TTL so it cannot stay locked permanently.
+        await fetch(`${upstashUrl}/pipeline`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${upstashToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify([["EXPIRE", key, String(windowSeconds)]]),
+        }).catch(() => {});
+      }
+      const ttlSeconds = rawTtl > 0 ? rawTtl : windowSeconds;
       return {
         allowed: count <= limit,
         remaining: Math.max(0, limit - count),
-        resetAt: now + windowSeconds * 1000,
+        resetAt: now + ttlSeconds * 1000,
       };
     }
   }
@@ -66,13 +80,22 @@ export async function checkRateLimit(
         reset_at: nextReset,
       });
       return {
-        allowed: true,
+        allowed: 1 <= limit,
         remaining: Math.max(0, limit - 1),
         resetAt: now + windowSeconds * 1000,
       };
     }
 
-    const nextCount = (existing.count ?? 0) + 1;
+    const currentCount = existing.count ?? 0;
+    if (currentCount >= limit) {
+      return {
+        allowed: false,
+        remaining: 0,
+        resetAt: resetMs,
+      };
+    }
+
+    const nextCount = currentCount + 1;
     await admin
       .from("rate_limits")
       .update({ count: nextCount })
@@ -90,7 +113,14 @@ export async function checkRateLimit(
   if (!entry || entry.resetAt <= now) {
     const resetAt = now + windowSeconds * 1000;
     memoryStore.set(key, { count: 1, resetAt });
-    return { allowed: true, remaining: Math.max(0, limit - 1), resetAt };
+    return { allowed: 1 <= limit, remaining: Math.max(0, limit - 1), resetAt };
+  }
+  if (entry.count >= limit) {
+    return {
+      allowed: false,
+      remaining: 0,
+      resetAt: entry.resetAt,
+    };
   }
   entry.count += 1;
   return {

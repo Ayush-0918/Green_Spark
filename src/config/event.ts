@@ -82,7 +82,11 @@ export const EVENT_CONFIG = {
     descriptionMaxWords: 100,
     maxTitleLength: 140,
     maxLongTextLength: 2000,
-    maxSubmissionsPerEmail: 3,
+    maxSubmissionsPerEmail: 10,
+    ipRateLimitPerHour: 100,
+    emailRateLimitPerHour: 25,
+    rateLimitWindowSeconds: 3600,
+    rateLimitKeyVersion: "v2",
     imageMaxBytes: 5 * 1024 * 1024, // 5 MB
     pdfMaxBytes: 10 * 1024 * 1024, // 10 MB
     pptMaxBytes: 15 * 1024 * 1024, // 15 MB
